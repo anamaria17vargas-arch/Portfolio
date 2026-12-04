@@ -47,6 +47,20 @@
     /* ===== POLVO (canvas) ===== */
     #polvo{ position:fixed; inset:0; width:100%; height:100%; pointer-events:none; z-index:5; }
 
+    /* ===== OSCURIDAD (linterna) ===== */
+    #sombra{ display:none; position:fixed; inset:0; width:100%; height:100%; pointer-events:none; z-index:6; }
+    #sombra.on{ display:block; }
+    #pista{
+      display:none; position:fixed; left:50%; top:50%; transform:translate(-50%,-50%); z-index:7;
+      text-align:center; pointer-events:none; font-family:"Courier New", monospace;
+      color:rgba(255,255,255,.7); letter-spacing:3px; font-size:12px; line-height:2;
+    }
+    #pista.on{ display:block; }
+    #pista span{ animation: parpadeo 1.1s steps(1) infinite; }
+
+    /* ===== RED DE BLOBS Y CUADRADOS ===== */
+    #red{ position:absolute; inset:0; width:100%; height:100%; z-index:0; pointer-events:none; image-rendering:pixelated; }
+
     /* ===== LUZ DEL CURSOR ===== */
     .luz{
       position:fixed; left:-80px; top:-80px; width:160px; height:160px;
@@ -181,6 +195,8 @@
       100% { transform: translate(0,0); }
     }
 
+    @media (min-width:769px){ .polilla{ max-height:32vh; object-fit:contain; } }
+
     /* polilla pequeña que se posa en los enlaces */
     #mini{
       position:fixed; left:0; top:0; width:30px; z-index:9; pointer-events:none;
@@ -234,12 +250,10 @@
     }
 
     /* ===== BOTONES ===== */
-    .categoria-titulo,
     .demo-reel-link a,
     .sobre-mi-link a{
       transition: background .25s steps(3), color .25s steps(3), box-shadow .25s steps(3);
     }
-    .categoria-titulo:hover,
     .demo-reel-link a:hover,
     .sobre-mi-link a:hover{
       box-shadow: 4px 4px 0 rgba(255,255,255,.35);
@@ -255,29 +269,24 @@
     .categoria { width: auto; min-width: 250px; text-align: center; }
     .categoria-titulo {
       display: inline-block;
-      background: white;
-      color: black;
-      padding: 10px 18px;
-      border: 1px dotted white;
-      font-size: 11px;
+      background: transparent;
+      color: rgba(255,255,255,.85);
+      padding: 8px 14px;
+      border: 1px dotted rgba(255,255,255,.55);
+      font-size: 10px;
       letter-spacing: 2px;
-      font-family: "Times New Roman", Georgia, serif;
+      font-family: "Courier New", monospace;
       margin-bottom: 10px;
     }
-    .obras { display: flex; flex-direction: column; gap: 6px; align-items: center; }
+    .obras { display: flex; flex-direction: column; gap: 8px; align-items: center; }
     .obras a {
-      color: rgba(255,255,255,0.8);
-      text-decoration: none;
-      font-family: "Courier New", monospace;
-      font-size: 12px;
-      letter-spacing: 2px;
-      transition: letter-spacing .3s steps(4), color .3s steps(4);
+      display: block; min-width: 150px; box-sizing: border-box; text-align: center;
+      background: white; color: black; padding: 8px 16px;
+      text-decoration: none; font-family: "Times New Roman", Georgia, serif;
+      font-size: 11px; letter-spacing: 2px; border: 1px dotted white;
+      transition: background .25s steps(3), color .25s steps(3), box-shadow .25s steps(3);
     }
-    .obras a:hover {
-      color: white;
-      letter-spacing: 4px;
-      text-shadow: -1px 0 rgba(255,60,110,.7), 1px 0 rgba(60,220,255,.7);
-    }
+    .obras a:hover { background: black; color: white; box-shadow: 4px 4px 0 rgba(255,255,255,.35); }
 
     .sobre-mi-link { margin-top: 22px; }
     .sobre-mi-link a, .demo-reel-link a {
@@ -354,17 +363,20 @@
   <canvas id="polvo"></canvas>
   <div class="luz"></div>
   <div class="glitch-global"></div>
-  <img id="mini" src="img/polilla.png" alt="">
+  <canvas id="sombra"></canvas>
+  <div id="pista">ARCHIVO EN OSCURIDAD<br>MUEVE EL CURSOR<span>_</span></div>
+  <img id="mini" src="img/polilla.png" onerror="this.style.display='none'" alt="">
   <div id="vista"><img alt=""></div>
 
   <div class="marco">
     <div class="hoja">
 
       <div class="nebula"></div>
+      <canvas id="red"></canvas>
 
       <!-- INTRO CELULAR -->
       <div id="intro-mobile">
-        <img src="img/polilla.png" class="polilla">
+        <img src="img/polilla.png" onerror="this.style.display='none'" class="polilla">
         <div class="entrada">INICIO</div>
         <div class="porcelanita">PORCELANITA</div>
         <div class="nombre">ANA MARÍA VARGAS_</div>
@@ -376,7 +388,7 @@
       <!-- CONTENIDO -->
       <div id="contenido-principal">
 
-        <div class="rv" style="--d:.2s"><div class="vuelo"><img src="img/polilla.png" class="polilla"></div></div>
+        <div class="rv" style="--d:.2s"><div class="vuelo"><img src="img/polilla.png" onerror="this.style.display='none'" class="polilla"></div></div>
 
         <div class="entrada rv" style="--d:.7s">INICIO</div>
         <div class="porcelanita rv" style="--d:1s">PORCELANITA</div>
@@ -449,7 +461,7 @@ if (window.innerWidth <= 768) {
       }, 800);
     }, 1200);
   }, 5000);
-} else {
+} else if (!(fino && !reduce)) {
   setTimeout(revelar, 250);
 }
 
@@ -463,6 +475,118 @@ if (!reduce) {
     m.x = e.clientX; m.y = e.clientY;
     if (fino) luz.style.opacity = 1;
   });
+
+  /* ===== OSCURIDAD: el cursor es una linterna que ilumina poco a poco ===== */
+  const oscuro = fino && innerWidth > 768;
+  const sombra = $('#sombra'), pista = $('#pista');
+  let sx, estampar = () => {}, viaje = 0, base = false, movido = false, ux = 0, uy = 0, sombraViva = false;
+  if (oscuro) {
+    sx = sombra.getContext('2d');
+    sombra.width = innerWidth; sombra.height = innerHeight;
+    sx.fillStyle = '#000'; sx.fillRect(0, 0, innerWidth, innerHeight);
+    sombraViva = true; sombra.classList.add('on'); pista.classList.add('on');
+    addEventListener('resize', () => {
+      const c = document.createElement('canvas'); c.width = sombra.width; c.height = sombra.height;
+      c.getContext('2d').drawImage(sombra, 0, 0);
+      sombra.width = innerWidth; sombra.height = innerHeight;
+      sx.drawImage(c, 0, 0, innerWidth, innerHeight);
+    });
+    estampar = (x, y, a) => {
+      const R = 150, g = sx.createRadialGradient(x, y, 0, x, y, R);
+      g.addColorStop(0, `rgba(0,0,0,${a})`); g.addColorStop(.6, `rgba(0,0,0,${a * .9})`);
+      g.addColorStop(.85, `rgba(0,0,0,${a * .35})`); g.addColorStop(1, 'rgba(0,0,0,0)');
+      sx.globalCompositeOperation = 'destination-out'; sx.fillStyle = g;
+      sx.fillRect(x - R, y - R, R * 2, R * 2);
+    };
+    addEventListener('pointermove', e => {
+      if (!sombraViva) return;
+      if (!base) { base = true; ux = e.clientX; uy = e.clientY; return; }   /* el primer evento solo fija el punto de partida */
+      if (!movido) {
+        if (Math.hypot(e.clientX - ux, e.clientY - uy) < 8) return;
+        movido = true; pista.classList.remove('on'); setTimeout(revelar, 300);
+      }
+      const dx = e.clientX - ux, dy = e.clientY - uy, d = Math.hypot(dx, dy), n = d > 300 ? 1 : Math.max(1, Math.ceil(d / 35));
+      for (let k = 1; k <= n; k++) estampar(ux + dx * k / n, uy + dy * k / n, .10);
+      ux = e.clientX; uy = e.clientY; viaje += Math.min(d, 300);
+      const amb = Math.min(1, viaje / 16000);          /* la luz ambiente sube con lo que exploras */
+      sombra.style.opacity = 1 - amb;
+      if (amb >= 1) { sombra.remove(); sombraViva = false; }
+    });
+    setTimeout(revelar, 7000);
+  }
+
+  /* ===== RED DE BLOBS Y CUADRADOS (conexiones fallidas) ===== */
+  const rc = $('#red'), rx = rc.getContext('2d'), hoja = $('.hoja');
+  let RW = 0, RH = 0;
+  const medirRed = () => { RW = rc.width = hoja.clientWidth; RH = rc.height = hoja.clientHeight; };
+  medirRed(); new ResizeObserver(medirRed).observe(hoja);
+  const hs = (a, b) => { const q = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return q - Math.floor(q); };
+  const BL = [[.10,.22,46],[.88,.20,56],[.14,.80,50],[.84,.78,42],[.50,.95,36]];
+  const SQ = [[.30,.12,34],[.70,.10,26],[.04,.52,30],[.95,.50,38],[.30,.90,28],[.68,.88,36],[.24,.42,22],[.76,.40,24]];
+  const ED = [[0,0],[0,6],[0,2],[1,1],[1,7],[1,3],[2,2],[2,4],[3,5],[3,3],[4,4],[4,5]];
+  const bpos = (i, t) => [BL[i][0] * RW + Math.sin(t * .2 + i * 2) * 10, BL[i][1] * RH + Math.cos(t * .17 + i) * 8];
+  function trazo(pts, frac) {
+    const seg = []; let L = 0;
+    for (let k = 1; k < pts.length; k++) { const l = Math.abs(pts[k][0] - pts[k-1][0]) + Math.abs(pts[k][1] - pts[k-1][1]); seg.push(l); L += l; }
+    let rest = L * frac, tip = pts[0];
+    rx.beginPath(); rx.moveTo(Math.round(pts[0][0]) + .5, Math.round(pts[0][1]) + .5);
+    for (let k = 1; k < pts.length && rest > 0; k++) {
+      const l = seg[k-1], f = Math.min(1, rest / (l || 1));
+      const x = pts[k-1][0] + (pts[k][0] - pts[k-1][0]) * f, y = pts[k-1][1] + (pts[k][1] - pts[k-1][1]) * f;
+      rx.lineTo(Math.round(x) + .5, Math.round(y) + .5); tip = [x, y]; rest -= l;
+    }
+    rx.stroke(); return tip;
+  }
+  function red(t) {
+    rx.clearRect(0, 0, RW, RH);
+    const c = 6;
+    BL.forEach(([, , R], i) => {
+      const [bx, by] = bpos(i, t), col = i % 2 ? '255,200,190' : '160,150,255';
+      for (let yy = -R; yy <= R; yy += c) for (let xx = -R; xx <= R; xx += c) {
+        const v = 1 - Math.hypot(xx, yy) / R + Math.sin(xx * .09 + t * .6 + i) * Math.cos(yy * .08 - t * .5 + i * 1.3) * .3;
+        if (v > .38) rx.fillStyle = `rgba(${col},.20)`;
+        else if (v > .12 && ((((xx + yy) / c) & 1) === 0)) rx.fillStyle = `rgba(${col},.16)`;
+        else continue;
+        rx.fillRect(Math.round(bx + xx), Math.round(by + yy), c - 1, c - 1);
+      }
+    });
+    rx.lineWidth = 1;
+    ED.forEach(([bi, si], i) => {
+      const dur = 8 + hs(i, 1) * 5, T = t + hs(i, 2) * 20, k = Math.floor(T / dur), u = (T / dur) % 1;
+      const ok = hs(k, i) < .28, f = ok ? 1 : .35 + hs(k, i + 7) * .5;
+      let p = u < .45 ? u / .45 : u < .75 ? 1 : u < .95 ? 1 - (u - .75) / .2 : 0;
+      p = Math.round(p * f * 24) / 24;
+      if (p <= 0) return;
+      const A = bpos(bi, t), [nx, ny, s] = SQ[si], B = [nx * RW, ny * RH];
+      const q = Math.floor(t * 8), gl = hs(q, i) > .94 ? (hs(q, i + 3) > .5 ? 4 : -4) : 0;
+      const mxp = Math.round((A[0] + B[0]) / 2) + gl, endX = B[0] - Math.sign(B[0] - mxp) * s / 2;
+      const hold = u >= .45 && u < .75;
+      if (ok && hold) { rx.fillStyle = 'rgba(255,255,255,.14)'; rx.fillRect(Math.round(B[0] - s / 2), Math.round(B[1] - s / 2), s, s); }
+      rx.setLineDash(ok ? [] : [4, 3]);
+      rx.strokeStyle = ok ? 'rgba(255,255,255,.30)' : 'rgba(255,90,140,.38)';
+      const tip = trazo([[A[0], A[1]], [mxp, A[1]], [mxp, B[1]], [endX, B[1]]], p);
+      if (!ok && hold && Math.floor(t * 6) % 2 === 0) {
+        rx.setLineDash([]); rx.beginPath();
+        rx.moveTo(tip[0] - 4, tip[1] - 4); rx.lineTo(tip[0] + 4, tip[1] + 4);
+        rx.moveTo(tip[0] + 4, tip[1] - 4); rx.lineTo(tip[0] - 4, tip[1] + 4); rx.stroke();
+        if (hs(k, i + 4) > .5) {
+          rx.fillStyle = 'rgba(255,90,140,.5)'; rx.font = '9px "Courier New", monospace';
+          rx.fillText('ERR_' + (10 + Math.floor(hs(k, i + 9) * 89)), tip[0] + 8, tip[1] - 6);
+        }
+      }
+    });
+    rx.setLineDash([2, 3]);
+    SQ.forEach(([nx, ny, s], i) => {
+      const x = Math.round(nx * RW - s / 2), y = Math.round(ny * RH - s / 2), o = 3 + Math.round(hs(i, 5) * 3);
+      rx.strokeStyle = 'rgba(255,255,255,.26)'; rx.strokeRect(x + .5, y + .5, s, s);
+      rx.strokeStyle = 'rgba(255,90,140,.16)'; rx.strokeRect(x + o + .5, y - o + .5, s, s);
+      if (hs(Math.floor(t * 3), i) > .9) {
+        rx.setLineDash([]); rx.strokeStyle = 'rgba(255,255,255,.3)';
+        rx.beginPath(); rx.moveTo(x, y); rx.lineTo(x + s, y + s); rx.stroke(); rx.setLineDash([2, 3]);
+      }
+    });
+    rx.setLineDash([]);
+  }
 
   /* enlaces: polilla que se posa + vista previa */
   if (fino) {
@@ -512,6 +636,8 @@ if (!reduce) {
     px += (nx - px) * .05; py += (ny - py) * .05;
     if (vuelo) vuelo.style.translate = `${px * 16}px ${py * 10}px`;
     neb.style.translate = `${-px * 30}px ${-py * 20}px`;
+    red(t);
+    if (sombraViva && movido) estampar(m.x, m.y, .06);
 
     /* vista previa */
     vx += (m.x - vx) * .1; vy += (m.y - vy) * .1;
