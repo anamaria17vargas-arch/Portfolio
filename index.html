@@ -165,13 +165,14 @@
       50%{ transform: translateY(8px) rotate(1.2deg); }
     }
     .polilla {
-      height: clamp(200px, 36vh, 420px);
-      width: auto;
-      max-width: none;
+      width: 45vw;
+      max-width: 520px;
+      image-rendering: pixelated;
+      opacity: 0.95;
       animation: microglitch 14s infinite steps(1);
       display: block;
-      margin: -3vh auto;
-      filter: drop-shadow(0 0 14px rgba(255,170,230,.35));
+      margin: 0 auto;
+      filter: drop-shadow(0 0 8px rgba(255,255,255,0.8));
     }
     @keyframes microglitch {
       0%   { transform: translate(0,0); }
@@ -182,9 +183,9 @@
 
     /* polilla pequeña que se posa en los enlaces */
     #mini{
-      position:fixed; left:0; top:0; height:90px; width:auto; z-index:9; pointer-events:none;
-      opacity:0; transition:opacity .4s steps(4);
-      filter: drop-shadow(0 0 8px rgba(255,170,230,.4));
+      position:fixed; left:0; top:0; width:30px; z-index:9; pointer-events:none;
+      image-rendering:pixelated; opacity:0; transition:opacity .4s steps(4);
+      filter: drop-shadow(0 0 6px rgba(255,255,255,.8));
     }
     #mini.on{ opacity:.95; }
 
@@ -310,7 +311,7 @@
       .marco{ width:98vw; height:98vh; padding:8px; }
       .hoja{ overflow:auto; }
       .bloque-central{ position:relative; top:auto; left:auto; transform:none; width:100%; padding:20px 0 40px; }
-      .polilla{ height:34vh; width:auto; max-width:none; }
+      .polilla{ width:75vw; max-width:320px; }
       .entrada{ font-size:18px; }
       .porcelanita{ font-size:12px; }
       .nombre{ font-size:13px; }
@@ -353,7 +354,7 @@
   <canvas id="polvo"></canvas>
   <div class="luz"></div>
   <div class="glitch-global"></div>
-  <img id="mini" src="img/crudo.gif" alt="">
+  <img id="mini" src="img/polilla.png" alt="">
   <div id="vista"><img alt=""></div>
 
   <div class="marco">
@@ -363,7 +364,7 @@
 
       <!-- INTRO CELULAR -->
       <div id="intro-mobile">
-        <img src="img/crudo.gif" class="polilla">
+        <img src="img/polilla.png" class="polilla">
         <div class="entrada">INICIO</div>
         <div class="porcelanita">PORCELANITA</div>
         <div class="nombre">ANA MARÍA VARGAS_</div>
@@ -375,7 +376,7 @@
       <!-- CONTENIDO -->
       <div id="contenido-principal">
 
-        <div class="rv" style="--d:.2s"><div class="vuelo"><img src="img/crudo.gif" class="polilla"></div></div>
+        <div class="rv" style="--d:.2s"><div class="vuelo"><img src="img/polilla.png" class="polilla"></div></div>
 
         <div class="entrada rv" style="--d:.7s">INICIO</div>
         <div class="porcelanita rv" style="--d:1s">PORCELANITA</div>
@@ -521,13 +522,14 @@ if (!reduce) {
       let tx = m.x + 40, ty = m.y;
       if (foco) {
         const r = foco.getBoundingClientRect();
-        tx = r.left - 44; ty = r.top + r.height / 2 - 45 + Math.sin(t * 3) * 3;
+        tx = r.left - 38; ty = r.top + r.height / 2 - 14 + Math.sin(t * 3) * 3;
       }
       const dx = tx - mx, dy = ty - my;
       mx += dx * .07; my += dy * .07;
       const mov = Math.min(Math.hypot(dx, dy) / 40, 1);
       const rot = Math.max(-25, Math.min(25, dx * .15));
-      mini.style.transform = `translate3d(${Math.round(mx / 2) * 2}px,${Math.round(my / 2) * 2}px,0) rotate(${Math.round(rot / 10) * 10}deg)`;
+      const ala = Math.sin(t * (6 + mov * 14)) > 0 ? 1 : .6;
+      mini.style.transform = `translate3d(${Math.round(mx / 2) * 2}px,${Math.round(my / 2) * 2}px,0) rotate(${Math.round(rot / 10) * 10}deg) scaleX(${ala})`;
     }
 
     /* polvo */
