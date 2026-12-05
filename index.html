@@ -18,6 +18,7 @@
   <meta name="twitter:description" content="Animación experimental y archivo visual." />
   <meta name="twitter:image" content="https://anamaria17vargas-arch.github.io/Portfolio/preview.gif" />
 
+  <link href="https://fonts.googleapis.com/css2?family=VT323&display=swap" rel="stylesheet">
   <script>document.documentElement.classList.add('js')</script>
 
   <style>
@@ -195,7 +196,7 @@
         scrollbar-width:thin; scrollbar-color:rgba(255,255,255,.35) transparent;
       }
       #contenido-principal > *{ flex-shrink:0; }
-      .polilla{ width:auto; max-width:min(32vw,380px); max-height:22vh; object-fit:contain; }
+      .polilla{ width:auto; max-width:min(38vw,440px); max-height:28vh; object-fit:contain; }
     }
 
     /* ===== PORTADA: DEMO REEL A PANTALLA COMPLETA ===== */
@@ -278,8 +279,27 @@
       font-family: "Courier New", monospace;
     }
 
+    /* ===== MENÚ TIPO TERMINAL (referencia) ===== */
+    .hud{ position:absolute; z-index:4; pointer-events:none; font:17px/1.2 "VT323","Courier New",monospace;
+      letter-spacing:2px; color:rgba(255,255,255,.85); text-transform:uppercase; }
+    .hud-tl{ left:26px; top:20px; } .hud-tr{ right:26px; top:20px; }
+    .hud-tr b{ font-weight:normal; animation: parpadeo 1.1s steps(1) infinite; }
+    .hud-bl{ left:26px; bottom:20px; display:flex; align-items:center; gap:10px; font-size:15px; }
+    .hud-br{ right:26px; bottom:20px; display:flex; align-items:center; gap:12px; font-size:15px; }
+    .barras{ display:inline-block; width:92px; height:26px;
+      background: repeating-linear-gradient(90deg, #fff 0 2px, transparent 2px 5px),
+                  repeating-linear-gradient(90deg, transparent 0 7px, #000 7px 8px, transparent 8px 13px); }
+    .menu-cab{ font:28px/1 "VT323","Courier New",monospace; letter-spacing:5px; color:#fff; white-space:nowrap;
+      margin:28px 0 14px; text-shadow:-1px 0 rgba(255,60,110,.45), 1px 0 rgba(60,220,255,.45); }
+    .menu-pie{ width:100%; text-align:center; padding-bottom:10px; }
+    .menu-pie .hr{ width:min(70vw,520px); height:1px; background:rgba(255,255,255,.7); margin:24px auto 0; }
+    .leyenda{ display:inline-block; text-align:left; font:17px/1.5 "VT323","Courier New",monospace;
+      letter-spacing:2px; color:rgba(255,255,255,.85); margin-top:12px; }
+    .leyenda b{ display:inline-block; width:84px; font-weight:normal; }
+    @media (hover:none), (max-width:768px){ .hud-bl, .hud-br, .leyenda, .menu-pie .hr{ display:none; } .menu-cab{ font-size:22px; letter-spacing:3px; margin-top:20px; } }
+
     /* ===== MENÚ PRINCIPAL (las filas se estiran con el mouse) ===== */
-    .menu6{ display:flex; flex-direction:column; align-items:center; gap:7px; width:min(86vw,780px); margin:28px auto 0; }
+    .menu6{ display:flex; flex-direction:column; align-items:center; gap:7px; width:min(86vw,780px); margin:0 auto; }
     .row{ width:100%; display:flex; justify-content:center; }
     .it{
       --k:.3;
@@ -321,7 +341,7 @@
       .porcelanita{ font-size:12px; }
       .nombre{ font-size:13px; }
       .registro{ font-size:10px; }
-      .menu6{ width:88vw; margin-top:22px; }
+      .menu6{ width:88vw; }
       .it{ width:100%; padding:11px 14px; font-size:12px; letter-spacing:3px; opacity:1; }
     }
 
@@ -351,7 +371,7 @@
   </style>
 </head>
 
-<body>
+<body class="con-marco">
 
   <canvas id="polvo"></canvas>
   <div class="luz"></div>
@@ -379,6 +399,11 @@
 
       <div class="nebula"></div>
 
+      <div class="hud hud-tl rv" style="--d:.4s">ARCHIVO EN USO</div>
+      <div class="hud hud-tr rv" style="--d:.4s">PLAY <b>▶</b></div>
+      <div class="hud hud-bl rv" style="--d:3.4s"><svg width="26" height="26" viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="1"><circle cx="13" cy="13" r="11"/><ellipse cx="13" cy="13" rx="5" ry="11"/><path d="M2 13h22M4 7h18M4 19h18"/></svg><span>REGISTRO ABIERTO.</span></div>
+      <div class="hud hud-br rv" style="--d:3.4s"><span id="reloj">T+00:00:00</span><i class="barras"></i></div>
+
       <!-- INTRO CELULAR -->
       <div id="intro-mobile">
         <img src="img/polilla.png" onerror="this.style.display='none'" class="polilla">
@@ -400,6 +425,8 @@
         <div class="nombre rv" style="--d:1.3s">ANA MARÍA VARGAS<span class="cur">_</span></div>
         <div class="registro rv" style="--d:1.6s">REGISTRO ABIERTO – ARCHIVO EN USO</div>
 
+        <div class="menu-cab rv" style="--d:1.7s">-------- MENU --------</div>
+
         <nav id="menu6" class="menu6">
           <div class="row rv" style="--d:1.9s"><a class="it" href="animacion_2d.html"><span class="n">01</span><span class="t">ANIMACIÓN 2D</span><i></i></a></div>
           <div class="row rv" style="--d:2.1s"><a class="it" href="visual_development.html"><span class="n">02</span><span class="t">VISUAL DEVELOPMENT</span><i></i></a></div>
@@ -408,6 +435,11 @@
           <div class="row rv" style="--d:2.7s"><a class="it" href="interactive.html"><span class="n">05</span><span class="t">INTERACTIVE</span><i></i></a></div>
           <div class="row rv" style="--d:2.9s"><a class="it" href="sobre_mi.html"><span class="n">06</span><span class="t">QUIÉN SOY???????</span><i></i></a></div>
         </nav>
+
+        <div class="menu-pie rv" style="--d:3.2s">
+          <div class="hr"></div>
+          <div class="leyenda"><b>SELECT</b>: ▲ ▼ KEY<br><b>SET</b>: ▶ / ENTER<br><b>MARGEN</b>: M KEY</div>
+        </div>
 
       </div>
     </div>
@@ -421,6 +453,24 @@ const fino = matchMedia('(hover:hover) and (pointer:fine)').matches;
 
 function revelar(){ $$('.rv').forEach(e => e.classList.add('in')); }
 addEventListener('keydown', e => { if (e.key === 'm' || e.key === 'M') document.body.classList.toggle('con-marco'); });
+
+/* menú con teclado: ▲ ▼ seleccionan, ▶ o Enter abren */
+const menuItems = $$('.it'); let sel = -1;
+addEventListener('keydown', e => {
+  if (!menuItems.length || (portadaVisible && !entrado)) return;
+  if (e.key === 'ArrowRight') { if (sel >= 0) menuItems[sel].click(); return; }
+  if (e.key !== 'ArrowUp' && e.key !== 'ArrowDown') return;
+  e.preventDefault();
+  sel = e.key === 'ArrowDown' ? (sel + 1) % menuItems.length : (sel <= 0 ? menuItems.length - 1 : sel - 1);
+  menuItems[sel].focus();
+});
+
+/* reloj T+ del pie */
+const reloj = $('#reloj'), t0 = Date.now();
+setInterval(() => {
+  const n = Math.floor((Date.now() - t0) / 1000), f = v => String(v).padStart(2, '0');
+  if (reloj) reloj.textContent = 'T+' + f(Math.floor(n / 3600)) + ':' + f(Math.floor(n / 60) % 60) + ':' + f(n % 60);
+}, 1000);
 
 /* ===== PORTADA: el demo reel a pantalla completa; clic para entrar al menú ===== */
 const portada = $('#portada'), vid = $('#reel'), snd = $('#sonido'), rerr = $('#reelerr'), tcEl = $('#tc'), tdEl = $('#td');
