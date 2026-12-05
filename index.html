@@ -58,9 +58,6 @@
     #pista.on{ display:block; }
     #pista span{ animation: parpadeo 1.1s steps(1) infinite; }
 
-    /* ===== RED DE BLOBS Y CUADRADOS ===== */
-    #red{ position:absolute; inset:0; width:100%; height:100%; z-index:0; pointer-events:none; image-rendering:pixelated; }
-
     /* ===== LUZ DEL CURSOR ===== */
     .luz{
       position:fixed; left:-80px; top:-80px; width:160px; height:160px;
@@ -203,16 +200,19 @@
         scrollbar-width:thin; scrollbar-color:rgba(255,255,255,.35) transparent;
       }
       #contenido-principal > *{ flex-shrink:0; }
-      .polilla{ width:auto; max-width:min(45vw,520px); max-height:16vh; object-fit:contain; }
+      .polilla{ width:auto; max-width:min(45vw,520px); max-height:32vh; object-fit:contain; }
     }
 
     /* ===== DEMO REEL EN EL INICIO ===== */
-    .reel{ margin:0 auto 12px; max-width:92%; }
+    .reel{ position:relative; margin:14px auto 8px; max-width:92%; }
     .reel-marco{ position:relative; display:inline-block; max-width:100%; border:1px dotted white; padding:5px; background:#000; line-height:0; }
     .reel-marco::after{ content:""; position:absolute; inset:5px; pointer-events:none;
       background:repeating-linear-gradient(0deg, rgba(0,0,0,.22) 0 1px, transparent 1px 3px); }
-    .reel video{ display:block; max-height:42vh; max-width:100%; width:auto; height:auto; background:#000; }
-    .reel-ctrl{ margin-top:10px; }
+    .reel video{ display:block; max-height:42vh; max-width:100%; width:auto; height:auto; background:#000; cursor:pointer; }
+    .reel-ctrl{ position:absolute; left:100%; bottom:0; margin-left:12px; white-space:nowrap; line-height:normal; z-index:2; }
+    .reel-err{ margin-top:8px; font:10px "Courier New", monospace; letter-spacing:2px; line-height:1.6; color:rgba(255,90,140,.85); }
+    .reel-err:empty{ display:none; }
+    @media (max-width:1100px){ .reel-ctrl{ left:auto; right:12px; bottom:12px; margin:0; } }
     .reel-ctrl button{
       background:white; color:black; padding:7px 14px; font-size:10px; letter-spacing:2px;
       font-family:"Times New Roman", Georgia, serif; border:1px dotted white; cursor:pointer;
@@ -400,7 +400,6 @@
     <div class="hoja">
 
       <div class="nebula"></div>
-      <canvas id="red"></canvas>
 
       <!-- INTRO CELULAR -->
       <div id="intro-mobile">
@@ -416,11 +415,6 @@
       <!-- CONTENIDO -->
       <div id="contenido-principal">
 
-        <div class="reel rv" style="--d:.1s">
-          <div class="reel-marco"><video id="reel" src="video/demoreel.mp4" poster="img/demoreel_poster.jpg" muted loop playsinline preload="auto"></video></div>
-          <div class="reel-ctrl"><button id="sonido" type="button">SONIDO: NO</button></div>
-        </div>
-
         <div class="rv" style="--d:.2s"><div class="vuelo"><img src="img/polilla.png" onerror="this.style.display='none'" class="polilla"></div></div>
 
         <div class="entrada rv" style="--d:.7s">INICIO</div>
@@ -428,7 +422,13 @@
         <div class="nombre rv" style="--d:1.3s">ANA MARÍA VARGAS<span class="cur">_</span></div>
         <div class="registro rv" style="--d:1.6s">REGISTRO ABIERTO – ARCHIVO EN USO</div>
 
-        <div class="demo-reel-link rv" style="--d:1.9s">
+        <div class="reel rv" style="--d:1.9s">
+          <div class="reel-marco"><video id="reel" src="video/demoreel.mp4" poster="img/demoreel_poster.jpg" muted loop playsinline preload="auto"></video></div>
+          <div class="reel-ctrl"><button id="sonido" type="button">SONIDO: NO</button></div>
+          <div class="reel-err" id="reelerr"></div>
+        </div>
+
+        <div class="demo-reel-link rv" style="--d:2.2s">
           <a href="demo_reel.html" data-preview="img/previews/demo_reel.gif">DEMO REEL</a>
         </div>
 
@@ -477,9 +477,14 @@ const fino = matchMedia('(hover:hover) and (pointer:fine)').matches;
 function revelar(){ $$('.rv').forEach(e => e.classList.add('in')); }
 
 /* demo reel: arranca cuando toda la página está iluminada */
-const vid = $('#reel'), snd = $('#sonido');
+const vid = $('#reel'), snd = $('#sonido'), rerr = $('#reelerr');
+let iniciado = false;
 if (vid && reduce) vid.controls = true;
-function iluminada(){ if (vid && !reduce && vid.paused) vid.play().catch(() => {}); }
+function iluminada(){ if (!vid || reduce || iniciado) return; iniciado = true; vid.play().catch(() => {}); }
+if (vid) {
+  if (!reduce) vid.addEventListener('click', () => { if (vid.paused) vid.play().catch(() => {}); else vid.pause(); });
+  vid.addEventListener('error', () => { rerr.textContent = 'NO SE PUDO CARGAR video/demoreel.mp4 (¿esta en la carpeta video?)'; });
+}
 if (vid && snd) snd.addEventListener('click', () => {
   vid.muted = !vid.muted;
   snd.textContent = vid.muted ? 'SONIDO: NO' : 'SONIDO: SÍ';
@@ -552,165 +557,12 @@ if (!reduce) {
       const dx = e.clientX - ux, dy = e.clientY - uy, d = Math.hypot(dx, dy), n = d > 300 ? 1 : Math.max(1, Math.ceil(d / 35));
       for (let k = 1; k <= n; k++) estampar(ux + dx * k / n, uy + dy * k / n, .10);
       ux = e.clientX; uy = e.clientY; viaje += Math.min(d, 300);
-      const amb = Math.min(1, viaje / 16000);          /* la luz ambiente sube con lo que exploras */
+      const amb = Math.min(1, viaje / 10000);          /* la luz ambiente sube con lo que exploras */
       sombra.style.opacity = 1 - amb;
-      if (amb >= 1) { sombra.remove(); sombraViva = false; iluminada(); }
+      if (amb >= .9) iluminada();
+      if (amb >= 1) { sombra.remove(); sombraViva = false; }
     });
     setTimeout(revelar, 7000);
-  }
-
-  /* ===== RED DE BLOBS Y CUADRADOS (conexiones fallidas) ===== */
-  const rc = $('#red'), rx = rc.getContext('2d'), hoja = $('.hoja');
-  let RW = 0, RH = 0;
-  const medirRed = () => { RW = rc.width = hoja.clientWidth; RH = rc.height = hoja.clientHeight; };
-  medirRed(); new ResizeObserver(medirRed).observe(hoja);
-  const hs = (a, b) => { const q = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return q - Math.floor(q); };
-  const COL = [[150,235,235],[255,130,200],[255,190,100]];
-  const GC = [[255,120,200],[150,110,255],[120,235,235],[255,190,90],[255,255,255]];
-  const BL = [[.10,.24,62,0,1],[.90,.22,70,1,0],[.13,.80,58,0,0],[.86,.76,64,2,1],[.52,.93,44,1,0]];
-  const SQ = [[.28,.14,46,64,1],[.72,.10,30,30,0],[.04,.52,34,34,0],[.95,.48,44,56,1],[.30,.90,32,32,0],[.68,.88,40,40,0],[.24,.43,24,24,0],[.76,.40,28,28,0]];
-  const ED = [[0,0],[0,6],[0,2],[1,1],[1,7],[1,3],[2,2],[2,4],[3,5],[3,3],[4,4],[4,5]];
-  const BU = [[.07,.66],[.93,.60]];
-  const CL = [[.06,.40,4,5],[.945,.66,4,5],[.20,.95,6,2]];
-  const bpos = (i, t) => [BL[i][0] * RW + Math.sin(t * .2 + i * 2) * 10, BL[i][1] * RH + Math.cos(t * .17 + i) * 8];
-  function contorno(i, t, k) {
-    const R = BL[i][2], [bx, by] = bpos(i, t);
-    rx.beginPath();
-    for (let a = 0; a <= 64; a++) {
-      const th = a / 64 * 6.2832;
-      const r = R * k * (1 + .22 * Math.sin(3 * th + i * 1.7 + t * .30) + .12 * Math.sin(5 * th + i * 2.3 - t * .21) + .07 * Math.sin(9 * th + i + t * .5));
-      const x = bx + Math.cos(th) * r, y = by + Math.sin(th) * r;
-      if (a) rx.lineTo(x, y); else rx.moveTo(x, y);
-    }
-    rx.closePath();
-  }
-  function trazo(pts, frac) {
-    const seg = []; let L = 0;
-    for (let k = 1; k < pts.length; k++) { const l = Math.abs(pts[k][0] - pts[k-1][0]) + Math.abs(pts[k][1] - pts[k-1][1]); seg.push(l); L += l; }
-    let rest = L * frac, tip = pts[0];
-    rx.beginPath(); rx.moveTo(Math.round(pts[0][0]) + .5, Math.round(pts[0][1]) + .5);
-    for (let k = 1; k < pts.length && rest > 0; k++) {
-      const l = seg[k-1], f = Math.min(1, rest / (l || 1));
-      const x = pts[k-1][0] + (pts[k][0] - pts[k-1][0]) * f, y = pts[k-1][1] + (pts[k][1] - pts[k-1][1]) * f;
-      rx.lineTo(Math.round(x) + .5, Math.round(y) + .5); tip = [x, y]; rest -= l;
-    }
-    rx.stroke(); return tip;
-  }
-  function red(t) {
-    rx.clearRect(0, 0, RW, RH);
-    rx.lineWidth = 1; rx.setLineDash([]);
-
-    /* microbios: estallidos de rayitas */
-    BU.forEach(([nx, ny], i) => {
-      const x = nx * RW, y = ny * RH, rot = Math.floor(t * 2) * .12;
-      rx.strokeStyle = 'rgba(150,235,235,.4)'; rx.beginPath();
-      for (let k = 0; k < 20; k++) {
-        const an = k / 20 * 6.2832 + rot, l = 10 + hs(k, i + 60) * 22 + (Math.floor(t * 3 + k) % 2) * 4;
-        rx.moveTo(x + Math.cos(an) * 5, y + Math.sin(an) * 5); rx.lineTo(x + Math.cos(an) * l, y + Math.sin(an) * l);
-      }
-      rx.stroke(); rx.fillStyle = 'rgba(255,190,100,.55)'; rx.fillRect(Math.round(x) - 1, Math.round(y) - 1, 3, 3);
-    });
-
-    /* cuadrículas rotas */
-    CL.forEach(([nx, ny, cols, rows], ci) => {
-      for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
-        const v = hs(r * 13 + ci, c * 7 + ci * 3);
-        if (v < .35 || hs(Math.floor(t * 2) + r * 5, c + ci * 9) > .93) continue;
-        const x = Math.round(nx * RW + c * 12), y = Math.round(ny * RH + r * 12);
-        rx.strokeStyle = 'rgba(110,200,215,.4)'; rx.strokeRect(x + .5, y + .5, 10, 10);
-        if (v > .8) { rx.fillStyle = 'rgba(255,120,200,.22)'; rx.fillRect(x + 2, y + 2, 7, 7); }
-      }
-    });
-
-    /* blobs irregulares con borde, burbujas y glitch de franjas */
-    BL.forEach(([, , R, ci, gf], i) => {
-      const [cr, cg, cb] = COL[ci], [bx, by] = bpos(i, t);
-      if (gf) {
-        rx.save(); contorno(i, t, 1); rx.clip();
-        const q = Math.floor(t * 5);
-        for (let yy = -R * 1.4; yy < R * 1.4; yy += 3) {
-          const h1 = hs(q + i, Math.round(yy)), h2 = hs(q * 3 + i, Math.round(yy) + 7);
-          if (h1 < .45) continue;
-          rx.fillStyle = `rgba(${GC[Math.floor(h2 * 5) % 5]},.5)`;
-          rx.fillRect(Math.round(bx - R * 1.4 + h2 * R * 1.2), Math.round(by + yy), Math.round(10 + h1 * R * 1.6), 2);
-        }
-        rx.restore();
-      }
-      rx.strokeStyle = `rgba(${cr},${cg},${cb},.5)`;
-      const qe = Math.floor(t * 6);
-      if (hs(qe, i + 40) > .88) {                       /* franjas desplazadas */
-        for (let b = 0; b < 3; b++) {
-          rx.save(); rx.beginPath(); rx.rect(bx - R * 2, by - R * 1.4 + b * R * .95, R * 4, R * .95); rx.clip();
-          rx.translate((hs(qe, i + b) - .5) * 18, 0); contorno(i, t, 1); rx.stroke(); rx.restore();
-        }
-      } else { contorno(i, t, 1); rx.stroke(); }
-      rx.strokeStyle = `rgba(${cr},${cg},${cb},.22)`; contorno(i, t, .78); rx.stroke();
-      for (let j = 0; j < 4; j++) {
-        const an = j * 1.7 + i + t * (.05 + j * .02), d = R * (1.2 + j * .12), rr = 4 + (j * 3 + i * 2) % 9;
-        const x = bx + Math.cos(an) * d, y = by + Math.sin(an) * d * .8;
-        rx.strokeStyle = `rgba(${cr},${cg},${cb},.4)`; rx.beginPath(); rx.arc(x, y, rr, 0, 6.2832); rx.stroke();
-        if (j % 2 === 0) { rx.fillStyle = `rgba(${cr},${cg},${cb},.4)`; rx.fillRect(Math.round(x) - 1, Math.round(y) - 1, 3, 3); }
-      }
-    });
-
-    /* conexiones que intentan llegar a las ventanas (casi siempre fallan) */
-    ED.forEach(([bi, si], i) => {
-      const dur = 8 + hs(i, 1) * 5, T = t + hs(i, 2) * 20, k = Math.floor(T / dur), u = (T / dur) % 1;
-      const ok = hs(k, i) < .28, f = ok ? 1 : .35 + hs(k, i + 7) * .5;
-      let p = u < .45 ? u / .45 : u < .75 ? 1 : u < .95 ? 1 - (u - .75) / .2 : 0;
-      p = Math.round(p * f * 24) / 24;
-      if (p <= 0) return;
-      const A = bpos(bi, t), [nx, ny, w, h] = SQ[si], B = [nx * RW, ny * RH];
-      const q = Math.floor(t * 8), gl = hs(q, i) > .94 ? (hs(q, i + 3) > .5 ? 4 : -4) : 0;
-      const mxp = Math.round((A[0] + B[0]) / 2) + gl, endX = B[0] - Math.sign(B[0] - mxp) * w / 2;
-      const hold = u >= .45 && u < .75;
-      if (ok && hold) { rx.fillStyle = 'rgba(150,235,235,.16)'; rx.fillRect(Math.round(B[0] - w / 2), Math.round(B[1] - h / 2), w, h); }
-      rx.setLineDash(ok ? [] : [4, 3]);
-      rx.strokeStyle = ok ? 'rgba(150,235,235,.38)' : 'rgba(255,90,140,.4)';
-      const tip = trazo([[A[0], A[1]], [mxp, A[1]], [mxp, B[1]], [endX, B[1]]], p);
-      if (!ok && hold && Math.floor(t * 6) % 2 === 0) {
-        rx.setLineDash([]); rx.beginPath();
-        rx.moveTo(tip[0] - 4, tip[1] - 4); rx.lineTo(tip[0] + 4, tip[1] + 4);
-        rx.moveTo(tip[0] + 4, tip[1] - 4); rx.lineTo(tip[0] - 4, tip[1] + 4); rx.stroke();
-        if (hs(k, i + 4) > .5) {
-          rx.fillStyle = 'rgba(255,90,140,.55)'; rx.font = '9px "Courier New", monospace';
-          rx.fillText('ERR_' + (10 + Math.floor(hs(k, i + 9) * 89)), tip[0] + 8, tip[1] - 6);
-        }
-      }
-    });
-    rx.setLineDash([]);
-
-    /* ventanas: marco fino; algunas con rayas horizontales rotas */
-    SQ.forEach(([nx, ny, w, h, g], i) => {
-      const x = Math.round(nx * RW - w / 2), y = Math.round(ny * RH - h / 2);
-      if (g) {
-        const q = Math.floor(t * 5.5);
-        for (let yy = 0; yy < h; yy += 2) {
-          const h1 = hs(q + i, yy), h2 = hs(q * 2 + i, yy + 11);
-          if (h1 < .35) continue;
-          const sx0 = Math.round(h2 * w * .5), len = Math.min(w - sx0, Math.round(6 + h1 * w * .9));
-          rx.fillStyle = `rgba(${GC[Math.floor(h2 * 5) % 5]},${(.35 + h1 * .35).toFixed(2)})`;
-          rx.fillRect(x + sx0, y + yy, len, 2);
-        }
-        rx.strokeStyle = 'rgba(215,225,235,.55)'; rx.strokeRect(x + .5, y + .5, w, h);
-        if (hs(Math.floor(t * 4), i + 20) > .85) {
-          rx.save(); rx.beginPath(); rx.rect(x - 12, y - 2, w + 24, h * .45); rx.clip();
-          rx.strokeRect(x + 5.5, y + .5, w, h); rx.restore();
-        }
-        rx.font = '8px "Courier New", monospace'; rx.fillStyle = 'rgba(220,240,240,.55)';
-        rx.fillText(String(1000 + Math.floor(hs(Math.floor(t * 2), i + 5) * 8999)), x - 30, y + 8);
-      } else {
-        const o = 3 + Math.round(hs(i, 5) * 3);
-        rx.setLineDash([2, 3]);
-        rx.strokeStyle = 'rgba(215,225,235,.3)'; rx.strokeRect(x + .5, y + .5, w, h);
-        rx.strokeStyle = 'rgba(255,90,140,.16)'; rx.strokeRect(x + o + .5, y - o + .5, w, h);
-        if (hs(Math.floor(t * 3), i) > .9) {
-          rx.setLineDash([]); rx.strokeStyle = 'rgba(255,255,255,.3)';
-          rx.beginPath(); rx.moveTo(x, y); rx.lineTo(x + w, y + h); rx.stroke();
-        }
-        rx.setLineDash([]);
-      }
-    });
   }
 
   /* enlaces: polilla que se posa + vista previa */
@@ -761,7 +613,6 @@ if (!reduce) {
     px += (nx - px) * .05; py += (ny - py) * .05;
     if (vuelo) vuelo.style.translate = `${px * 16}px ${py * 10}px`;
     neb.style.translate = `${-px * 30}px ${-py * 20}px`;
-    red(t);
     if (sombraViva && movido) estampar(m.x, m.y, .06);
 
     /* vista previa */
