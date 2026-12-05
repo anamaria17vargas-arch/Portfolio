@@ -203,27 +203,33 @@
       .polilla{ width:auto; max-width:min(45vw,520px); max-height:32vh; object-fit:contain; }
     }
 
-    /* ===== DEMO REEL EN EL INICIO ===== */
-    .reel{ position:relative; margin:14px auto 8px; max-width:92%; }
-    .reel-marco{ position:relative; display:inline-block; max-width:100%; border:1px dotted white; padding:5px; background:#000; line-height:0; }
-    .reel-marco::after{ content:""; position:absolute; inset:5px; pointer-events:none;
-      background:repeating-linear-gradient(0deg, rgba(0,0,0,.22) 0 1px, transparent 1px 3px); }
-    .reel video{ display:block; max-height:42vh; max-width:100%; width:auto; height:auto; background:#000; cursor:pointer; }
-    .reel-ctrl{ position:absolute; left:100%; bottom:0; margin-left:12px; white-space:nowrap; line-height:normal; z-index:2; }
-    .reel-err{ margin-top:8px; font:10px "Courier New", monospace; letter-spacing:2px; line-height:1.6; color:rgba(255,90,140,.85); }
-    .reel-err:empty{ display:none; }
-    @media (max-width:1100px){ .reel-ctrl{ left:auto; right:12px; bottom:12px; margin:0; } }
-    .reel-ctrl button{
-      background:white; color:black; padding:7px 14px; font-size:10px; letter-spacing:2px;
-      font-family:"Times New Roman", Georgia, serif; border:1px dotted white; cursor:pointer;
+    /* ===== PORTADA: DEMO REEL A PANTALLA COMPLETA ===== */
+    #portada{ display:none; position:fixed; inset:0; z-index:100; background:#000; cursor:pointer;
+      font-family:"Courier New", monospace; }
+    #portada.on{ display:block; animation: portadaIn .9s steps(9) both; }
+    #portada.out{ display:block; pointer-events:none; animation: portadaOut .9s steps(9) both; }
+    @keyframes portadaIn{ from{ opacity:0; } }
+    @keyframes portadaOut{ to{ opacity:0; } }
+    #portada video{ position:absolute; inset:0; width:100%; height:100%; object-fit:contain; background:#000; }
+    #portada::after{ content:""; position:absolute; inset:0; pointer-events:none;
+      background:repeating-linear-gradient(0deg, rgba(0,0,0,.2) 0 1px, transparent 1px 3px); }
+    .ed{ position:absolute; z-index:2; color:#fff; mix-blend-mode:difference; font-size:10px; line-height:1.6;
+      letter-spacing:1px; text-transform:uppercase; pointer-events:none; }
+    .ed-tl{ left:24px; top:18px; } .ed-tr{ right:24px; top:18px; text-align:right; }
+    .ed-tc{ left:50%; top:18px; transform:translateX(-50%); white-space:nowrap; }
+    .ed-br{ right:24px; bottom:18px; text-align:right; }
+    @media (max-width:1150px){ .ed-tc{ display:none; } }
+    .ed-br b{ font-weight:normal; animation: parpadeo 1.1s steps(1) infinite; }
+    .ed-err{ left:50%; bottom:18px; transform:translateX(-50%); mix-blend-mode:normal; color:rgba(255,90,140,.9); text-align:center; }
+    .ed-err:empty{ display:none; }
+    .mk{ position:absolute; width:5px; height:5px; background:#fff; z-index:2; pointer-events:none; mix-blend-mode:difference; }
+    #portada button{
+      position:absolute; z-index:3; right:24px; bottom:62px; background:white; color:black; padding:7px 14px;
+      font-size:10px; letter-spacing:2px; font-family:"Times New Roman", Georgia, serif; border:1px dotted white; cursor:pointer;
       transition: background .25s steps(3), color .25s steps(3), box-shadow .25s steps(3);
     }
-    .reel-ctrl button:hover{ background:black; color:white; box-shadow:4px 4px 0 rgba(255,255,255,.35); }
-    @media (max-width:768px){
-      .reel{ width:94%; max-width:none; }
-      .reel-marco{ display:block; }
-      .reel video{ max-height:none; width:100%; }
-    }
+    #portada button:hover{ background:black; color:white; box-shadow:4px 4px 0 rgba(255,255,255,.35); }
+    @media (max-width:768px){ .ed-tr{ display:none; } }
 
     /* polilla pequeña que se posa en los enlaces */
     #mini{
@@ -393,6 +399,19 @@
   <div class="glitch-global"></div>
   <canvas id="sombra"></canvas>
   <div id="pista">ARCHIVO EN OSCURIDAD<br>MUEVE EL CURSOR<span>_</span></div>
+
+  <!-- PORTADA: demo reel a pantalla completa -->
+  <div id="portada">
+    <video id="reel" src="videos/demoreel.mp4" poster="img/demoreel_poster.jpg" muted playsinline preload="auto"></video>
+    <i class="mk" style="left:10px;top:10px"></i><i class="mk" style="right:10px;top:10px"></i>
+    <i class="mk" style="left:10px;bottom:10px"></i><i class="mk" style="right:10px;bottom:10px"></i>
+    <div class="ed ed-tl">[ 01 &nbsp; PORCELANITA &nbsp; 02 ]<br>DEMO REEL</div>
+    <div class="ed ed-tr">ANA MARÍA VARGAS_<br>REGISTRO ABIERTO – ARCHIVO EN USO</div>
+    <div class="ed ed-tc">(A) LA NOCHE_ &nbsp; (B) ERROR_404_ &nbsp; (C) TREN_ &nbsp; (D) DETERIORO_ &nbsp; (E) PAISAJE DIGITAL_ &nbsp; (F) POLANIMA_</div>
+    <div class="ed ed-br"><span id="tc">00:00</span> / <span id="td">--:--</span><br><b>CLIC PARA ENTRAR_</b></div>
+    <button id="sonido" type="button">SONIDO: NO</button>
+    <div class="ed ed-err" id="reelerr"></div>
+  </div>
   <img id="mini" src="img/polilla.png" onerror="this.style.display='none'" alt="">
   <div id="vista"><img alt=""></div>
 
@@ -422,13 +441,7 @@
         <div class="nombre rv" style="--d:1.3s">ANA MARÍA VARGAS<span class="cur">_</span></div>
         <div class="registro rv" style="--d:1.6s">REGISTRO ABIERTO – ARCHIVO EN USO</div>
 
-        <div class="reel rv" style="--d:1.9s">
-          <div class="reel-marco"><video id="reel" src="video/demoreel.mp4" poster="img/demoreel_poster.jpg" muted loop playsinline preload="auto"></video></div>
-          <div class="reel-ctrl"><button id="sonido" type="button">SONIDO: NO</button></div>
-          <div class="reel-err" id="reelerr"></div>
-        </div>
-
-        <div class="demo-reel-link rv" style="--d:2.2s">
+        <div class="demo-reel-link rv" style="--d:1.9s">
           <a href="demo_reel.html" data-preview="img/previews/demo_reel.gif">DEMO REEL</a>
         </div>
 
@@ -476,43 +489,58 @@ const fino = matchMedia('(hover:hover) and (pointer:fine)').matches;
 
 function revelar(){ $$('.rv').forEach(e => e.classList.add('in')); }
 
-/* demo reel: arranca cuando toda la página está iluminada */
-const vid = $('#reel'), snd = $('#sonido'), rerr = $('#reelerr');
-let iniciado = false;
-if (vid && reduce) vid.controls = true;
-function iluminada(){ if (!vid || reduce || iniciado) return; iniciado = true; vid.play().catch(() => {}); }
-if (vid) {
-  if (!reduce) vid.addEventListener('click', () => { if (vid.paused) vid.play().catch(() => {}); else vid.pause(); });
-  vid.addEventListener('error', () => { rerr.textContent = 'NO SE PUDO CARGAR video/demoreel.mp4 (¿esta en la carpeta video?)'; });
-}
-if (vid && snd) snd.addEventListener('click', () => {
-  vid.muted = !vid.muted;
-  snd.textContent = vid.muted ? 'SONIDO: NO' : 'SONIDO: SÍ';
-  if (vid.paused && !reduce) vid.play().catch(() => {});
-});
+/* ===== PORTADA: el demo reel a pantalla completa; clic para entrar al menú ===== */
+const portada = $('#portada'), vid = $('#reel'), snd = $('#sonido'), rerr = $('#reelerr'), tcEl = $('#tc'), tdEl = $('#td');
+let portadaVisible = false, entrado = false;
+const mmss = n => isFinite(n) ? String(Math.floor(n / 60)).padStart(2, '0') + ':' + String(Math.floor(n % 60)).padStart(2, '0') : '--:--';
 
-/* ===== INTRO CELULAR (original) + revelado ===== */
-if (window.innerWidth <= 768) {
-  const intro = $('#intro-mobile'), negro = $('#pantalla-negra'), contenido = $('#contenido-principal');
-  setTimeout(() => {
-    intro.style.opacity = '0';
+function iniciarHome(){
+  if (window.innerWidth <= 768) {                        /* intro de celular (original) */
+    const intro = $('#intro-mobile'), negro = $('#pantalla-negra'), contenido = $('#contenido-principal');
     setTimeout(() => {
-      intro.style.display = 'none';
-      negro.style.opacity = '1';
+      intro.style.opacity = '0';
       setTimeout(() => {
-        contenido.style.display = 'flex';
+        intro.style.display = 'none';
+        negro.style.opacity = '1';
         setTimeout(() => {
-          contenido.style.opacity = '1';
-          negro.style.opacity = '0';
-          revelar();
-          iluminada();
-        }, 50);
-      }, 800);
-    }, 1200);
-  }, 5000);
-} else if (!(fino && !reduce)) {
-  setTimeout(() => { revelar(); iluminada(); }, 250);
+          contenido.style.display = 'flex';
+          setTimeout(() => { contenido.style.opacity = '1'; negro.style.opacity = '0'; revelar(); }, 50);
+        }, 800);
+      }, 1200);
+    }, 5000);
+  } else revelar();
 }
+function mostrarPortada(){
+  if (!portada || portadaVisible) return;
+  portadaVisible = true; portada.classList.add('on');
+  if (!reduce) vid.play().catch(() => {});
+}
+function entrar(){
+  if (entrado || !portadaVisible) return;
+  entrado = true; vid.pause(); portada.classList.remove('on'); portada.classList.add('out');
+  setTimeout(() => { vid.removeAttribute('src'); vid.load(); portada.remove(); }, 1000);
+  iniciarHome();
+}
+if (portada) {
+  portada.addEventListener('click', entrar);
+  addEventListener('keydown', e => {
+    if (portadaVisible && !entrado && (e.key === 'Enter' || e.key === ' ' || e.key === 'Escape')) { e.preventDefault(); entrar(); }
+  });
+  snd.addEventListener('click', e => {
+    e.stopPropagation(); vid.muted = !vid.muted;
+    snd.textContent = vid.muted ? 'SONIDO: NO' : 'SONIDO: SÍ';
+    if (vid.paused && !reduce) vid.play().catch(() => {});
+  });
+  vid.addEventListener('ended', entrar);
+  vid.addEventListener('loadedmetadata', () => { if (!entrado) tdEl.textContent = mmss(vid.duration); });
+  vid.addEventListener('timeupdate', () => { if (!entrado) tcEl.textContent = mmss(vid.currentTime); });
+  vid.addEventListener('error', () => { if (!entrado) rerr.textContent = 'NO SE PUDO CARGAR videos/demoreel.mp4 (¿está en la carpeta videos?) — CLIC PARA CONTINUAR'; });
+}
+
+/* con linterna (escritorio con mouse) la portada aparece al iluminar; en el resto, al cargar */
+const oscuridad = fino && !reduce && innerWidth > 768;
+if (!portada) iniciarHome();
+else if (!oscuridad) setTimeout(mostrarPortada, 250);
 
 if (!reduce) {
   const m = { x: innerWidth / 2, y: innerHeight / 2 };
@@ -526,7 +554,7 @@ if (!reduce) {
   });
 
   /* ===== OSCURIDAD: el cursor es una linterna que ilumina poco a poco ===== */
-  const oscuro = fino && innerWidth > 768;
+  const oscuro = oscuridad;
   const sombra = $('#sombra'), pista = $('#pista');
   let sx, estampar = () => {}, viaje = 0, base = false, movido = false, ux = 0, uy = 0, sombraViva = false;
   if (oscuro) {
@@ -552,17 +580,15 @@ if (!reduce) {
       if (!base) { base = true; ux = e.clientX; uy = e.clientY; return; }   /* el primer evento solo fija el punto de partida */
       if (!movido) {
         if (Math.hypot(e.clientX - ux, e.clientY - uy) < 8) return;
-        movido = true; pista.classList.remove('on'); setTimeout(revelar, 300);
+        movido = true; pista.classList.remove('on');
       }
       const dx = e.clientX - ux, dy = e.clientY - uy, d = Math.hypot(dx, dy), n = d > 300 ? 1 : Math.max(1, Math.ceil(d / 35));
       for (let k = 1; k <= n; k++) estampar(ux + dx * k / n, uy + dy * k / n, .10);
       ux = e.clientX; uy = e.clientY; viaje += Math.min(d, 300);
       const amb = Math.min(1, viaje / 10000);          /* la luz ambiente sube con lo que exploras */
       sombra.style.opacity = 1 - amb;
-      if (amb >= .9) iluminada();
-      if (amb >= 1) { sombra.remove(); sombraViva = false; }
+      if (amb >= .3) { sombraViva = false; mostrarPortada(); setTimeout(() => sombra.remove(), 1000); }   /* luz parcial: arranca el reel */
     });
-    setTimeout(revelar, 7000);
   }
 
   /* enlaces: polilla que se posa + vista previa */
