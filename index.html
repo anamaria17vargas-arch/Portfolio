@@ -94,6 +94,12 @@
       position: relative;
       z-index: 2;
     }
+    /* márgenes opcionales: añade class="con-marco" al <body> (o pulsa la tecla M para probar) */
+    .con-marco .marco{ width:90vw; height:90vh; background:#0d0d0d; padding:22px; box-sizing:border-box; border:1px dotted white; }
+    .con-marco .marco::before{ content:""; position:absolute; inset:6px; border:1px dotted rgba(255,255,255,.4); pointer-events:none; }
+    .con-marco .hoja{ border:1px dotted white; }
+    @media (max-width:768px){ .con-marco .marco{ width:98vw; height:98vh; padding:8px; } }
+
     /* grano de película (ahora inline, sin depender de un sitio externo) */
     .marco::after {
       content: "";
@@ -189,7 +195,7 @@
         scrollbar-width:thin; scrollbar-color:rgba(255,255,255,.35) transparent;
       }
       #contenido-principal > *{ flex-shrink:0; }
-      .polilla{ width:auto; max-width:min(45vw,520px); max-height:32vh; object-fit:contain; }
+      .polilla{ width:auto; max-width:min(32vw,380px); max-height:22vh; object-fit:contain; }
     }
 
     /* ===== PORTADA: DEMO REEL A PANTALLA COMPLETA ===== */
@@ -207,7 +213,7 @@
     .ed-tl{ left:24px; top:18px; } .ed-tr{ right:24px; top:18px; text-align:right; }
     .ed-tc{ left:50%; top:18px; transform:translateX(-50%); white-space:nowrap; }
     .ed-br{ right:24px; bottom:18px; text-align:right; }
-    @media (max-width:1150px){ .ed-tc{ display:none; } }
+    @media (max-width:1300px){ .ed-tc{ display:none; } }
     .ed-br b{ font-weight:normal; animation: parpadeo 1.1s steps(1) infinite; }
     .ed-err{ left:50%; bottom:18px; transform:translateX(-50%); mix-blend-mode:normal; color:rgba(255,90,140,.9); text-align:center; }
     .ed-err:empty{ display:none; }
@@ -279,7 +285,7 @@
       --k:.3;
       display:grid; grid-template-columns:34px 1fr 6px; align-items:center; box-sizing:border-box;
       width:calc(40% + 60% * var(--k));
-      padding:calc(8px + 6px * var(--k)) 16px;
+      padding:calc(6px + 14px * var(--k)) 16px;
       background:#fff; color:#000; text-decoration:none; border:1px dotted #fff; white-space:nowrap;
       font-family:"Times New Roman", Georgia, serif; font-size:calc(11px + 4px * var(--k));
       letter-spacing:calc(2px + 9px * var(--k));
@@ -360,7 +366,7 @@
     <i class="mk" style="left:10px;bottom:10px"></i><i class="mk" style="right:10px;bottom:10px"></i>
     <div class="ed ed-tl">[ 01 &nbsp; PORCELANITA &nbsp; 02 ]<br>DEMO REEL</div>
     <div class="ed ed-tr">ANA MARÍA VARGAS_<br>REGISTRO ABIERTO – ARCHIVO EN USO</div>
-    <div class="ed ed-tc">(A) LA NOCHE_ &nbsp; (B) ERROR_404_ &nbsp; (C) TREN_ &nbsp; (D) DETERIORO_ &nbsp; (E) PAISAJE DIGITAL_ &nbsp; (F) POLANIMA_</div>
+    <div class="ed ed-tc">01 ANIMACIÓN 2D &nbsp; 02 VISUAL DEVELOPMENT &nbsp; 03 STORYBOARD &nbsp; 04 ANIMACIÓN HÍBRIDA &nbsp; 05 INTERACTIVE &nbsp; 06 QUIÉN SOY???????</div>
     <div class="ed ed-br"><span id="tc">00:00</span> / <span id="td">--:--</span><br><b>CLIC PARA ENTRAR_</b></div>
     <button id="sonido" type="button">SONIDO: NO</button>
     <div class="ed ed-err" id="reelerr"></div>
@@ -400,7 +406,7 @@
           <div class="row rv" style="--d:2.3s"><a class="it" href="storyboard.html"><span class="n">03</span><span class="t">STORYBOARD</span><i></i></a></div>
           <div class="row rv" style="--d:2.5s"><a class="it" href="animacion_hibrida.html"><span class="n">04</span><span class="t">ANIMACIÓN HÍBRIDA</span><i></i></a></div>
           <div class="row rv" style="--d:2.7s"><a class="it" href="interactive.html"><span class="n">05</span><span class="t">INTERACTIVE</span><i></i></a></div>
-          <div class="row rv" style="--d:2.9s"><a class="it" href="sobre_mi.html"><span class="n">06</span><span class="t">¿QUIÉN SOY?</span><i></i></a></div>
+          <div class="row rv" style="--d:2.9s"><a class="it" href="sobre_mi.html"><span class="n">06</span><span class="t">QUIÉN SOY???????</span><i></i></a></div>
         </nav>
 
       </div>
@@ -414,6 +420,7 @@ const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const fino = matchMedia('(hover:hover) and (pointer:fine)').matches;
 
 function revelar(){ $$('.rv').forEach(e => e.classList.add('in')); }
+addEventListener('keydown', e => { if (e.key === 'm' || e.key === 'M') document.body.classList.toggle('con-marco'); });
 
 /* ===== PORTADA: el demo reel a pantalla completa; clic para entrar al menú ===== */
 const portada = $('#portada'), vid = $('#reel'), snd = $('#sonido'), rerr = $('#reelerr'), tcEl = $('#tc'), tdEl = $('#td');
