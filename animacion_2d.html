@@ -5,19 +5,30 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>ANIMACIÓN 2D — ARCHIVO</title>
 
-  <!-- Diagnóstico: si un archivo no carga, la propia página muestra qué ruta no encontró -->
+  <!-- Diagnóstico: si un archivo no carga, la propia página dice por qué -->
   <script>
     addEventListener('error', function (e) {
       var t = e.target;
       if (!t || !t.tagName || !t.closest) return;
       var tag = t.tagName;
       if (tag !== 'IMG' && tag !== 'SOURCE' && tag !== 'VIDEO') return;
-      var caja = t.closest('.pantalla, .cel'); if (!caja) return;
+      var caja = t.closest('.pantalla, .cel'); if (!caja || caja._chk) return;
       var ruta = t.getAttribute('src');
       if (!ruta) { var s = t.querySelector && t.querySelector('source'); ruta = s ? s.getAttribute('src') : ''; }
-      caja.setAttribute('data-err', tag === 'VIDEO'
-        ? 'NO SE PUEDE REPRODUCIR\n' + ruta + '\n(exporta en MP4 H.264)'
-        : 'NO SE ENCUENTRA\n' + ruta);
+      caja._chk = true;
+      var esVideo = tag !== 'IMG';
+      caja.setAttribute('data-err', 'NO SE PUDO CARGAR\n' + ruta);
+      fetch(ruta, { method: 'HEAD', cache: 'no-store' }).then(function (r) {
+        var msg;
+        if (!r.ok) msg = 'NO SE ENCUENTRA (' + r.status + ')\n' + ruta + '\nrevisa carpeta, nombre y extension';
+        else {
+          var n = parseInt(r.headers.get('content-length') || '0', 10), mb = n ? (n / 1048576).toFixed(1) + ' MB' : '';
+          if (n && n < 2000) msg = 'ARCHIVO VACIO O INCOMPLETO (' + n + ' bytes)\n' + ruta + '\nla subida fallo: subelo de nuevo';
+          else if (esVideo) msg = 'EXISTE (' + mb + ') PERO NO SE REPRODUCE\n' + ruta + '\nexportalo en MP4 H.264 (no H.265/HEVC)' + (n > 52428800 ? ' y comprimelo' : '');
+          else msg = 'EXISTE (' + mb + ') PERO NO ES UNA IMAGEN VALIDA\n' + ruta + '\nguardala de nuevo como JPG';
+        }
+        caja.setAttribute('data-err', msg);
+      }).catch(function () {});
     }, true);
   </script>
 
@@ -140,7 +151,8 @@
     .lbl::before{ content:"// "; }
     .lbl em{ font-style:normal; opacity:.6; letter-spacing:2px; }
     .desc p{ font-size:12px; line-height:1.75; letter-spacing:.5px; color:rgba(255,255,255,.82); margin:0 0 14px; max-width:56ch; }
-    .desc p.lbl{ font-size:10px; line-height:normal; letter-spacing:3px; color:rgba(255,255,255,.5); margin:0 0 9px; }
+    .desc p:not(.lbl){ text-align:justify; text-justify:inter-word; hyphens:auto; -webkit-hyphens:auto; }
+    .desc p.lbl{ font-size:10px; line-height:normal; letter-spacing:3px; color:rgba(255,255,255,.5); margin:0 0 9px; text-align:left; }
     .ficha{ margin-top:20px; display:grid; grid-template-columns:auto 1fr; gap:6px 16px; font-size:11px; letter-spacing:1px; }
     .ficha dt{ color:rgba(255,255,255,.5); text-transform:uppercase; }
     .ficha dd{ margin:0; color:#fff; text-transform:uppercase; }
@@ -148,7 +160,7 @@
     /* pantalla de la pieza final (si falta el archivo se ve SIN SEÑAL o el aviso de qué ruta falla) */
     .pantalla{ position:relative; aspect-ratio:16/9; border:1px dotted rgba(255,255,255,.6); background:#050505; overflow:hidden; }
     .pantalla::before{ content:"[ SIN SEÑAL ]"; position:absolute; inset:0; display:flex; align-items:center; justify-content:center; text-align:center; white-space:pre-line; font-size:11px; line-height:1.7; letter-spacing:3px; color:rgba(255,255,255,.35); }
-    .pantalla[data-err]::before{ content:"[ " attr(data-err) " ]"; letter-spacing:2px; word-break:break-all; padding:10px; color:rgba(255,255,255,.6); }
+    .pantalla[data-err]::after{ content:attr(data-err); position:absolute; inset:0; z-index:3; display:flex; align-items:center; justify-content:center; text-align:center; white-space:pre-line; word-break:break-all; padding:12px; font-size:11px; line-height:1.7; letter-spacing:2px; color:rgba(255,255,255,.85); background:rgba(0,0,0,.9); pointer-events:none; }
     .pantalla video{ position:absolute; inset:0; width:100%; height:100%; object-fit:contain; background:transparent; }
 
     /* proceso: tira de miniaturas */
@@ -304,7 +316,7 @@
               <div class="cel"><img src="img/brecha1.jpg" alt=""><span>P-01</span></div>
               <div class="cel"><img src="img/brecha2.jpg" alt=""><span>P-02</span></div>
               <!-- P-03 es un VIDEO: va con <video>, no con <img> -->
-              <div class="cel"><video muted loop playsinline preload="metadata" data-auto><source src="img/brecha3.mp4" type="video/mp4"></video><span>P-03</span></div>
+              <div class="cel"><video muted loop playsinline preload="metadata" data-auto><source src="videos/brecha3.mp4" type="video/mp4"></video><span>P-03</span></div>
             </div>
           </div>
         </article>
@@ -418,6 +430,7 @@ if (!reduce) {
              s: .008 + Math.random() * .03, f: Math.random() * 6.28, tw: .4 + Math.random() * 1.2,
              b, ox: 0, oy: 0 });
   }
+  const medios = $$('.pantalla, .cel, .lb-caja');   /* zonas donde NO se dibuja polvo */
   let last = performance.now();
   function loop(now) {
     const dt = Math.min((now - last) / 1000, .05), t = now / 1000; last = now;
@@ -440,6 +453,8 @@ if (!reduce) {
       if (p.b) { cx.fillRect(X - g, Y, g * 3, g); cx.fillRect(X, Y - g, g, g * 3); }
       else { const z = p.r > 1.6 ? g * 2 : g; cx.fillRect(X, Y, z, z); }
     }
+    /* recorta el polvo sobre videos e imágenes */
+    for (const el of medios) { const b = el.getBoundingClientRect(); if (b.width) cx.clearRect(b.left * D, b.top * D, b.width * D, b.height * D); }
     requestAnimationFrame(loop);
   }
   requestAnimationFrame(loop);
