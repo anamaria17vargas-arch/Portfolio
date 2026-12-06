@@ -217,6 +217,7 @@
     html:not(.prox) .arch{ transition:transform .2s steps(3); }
     .arch + .arch{ margin-left:-22px; }
     .arch:nth-child(2){ margin-top:20px; } .arch:nth-child(3){ margin-top:40px; }
+    .arch:nth-child(3){ width:clamp(160px,40%,240px); }   /* Boceto2: la más grande */
     .arch:hover{ z-index:5; }
     html:not(.prox) .arch:hover{ transform:scale(1.08); }
     .arch::before{ content:""; position:absolute; top:-1px; right:-1px; width:14px; height:14px; z-index:3; pointer-events:none;
@@ -416,7 +417,7 @@
               <dl class="specs">
                 <dt>Archivo</dt><dd>chongqing_portada</dd>
                 <dt>Estado</dt><dd>En desarrollo</dd>
-                <dt>Etapa</dt><dd>03 / 07</dd>
+                <dt>Etapa</dt><dd>02 / 07</dd>
                 <dt>Formato</dt><dd>Portada musical</dd>
                 <dt>Entrega</dt><dd>Pendiente</dd>
                 <dt>Proceso</dt><dd>3 archivos</dd>
@@ -424,10 +425,10 @@
 
               <!-- etapas: ok = terminada · act = en curso (parpadea) · vacía = pendiente -->
               <div class="etapas-box">
-                <div class="etapas" role="img" aria-label="Etapa 3 de 7">
-                  <i class="ok"></i><i class="ok"></i><i class="act"></i><i></i><i></i><i></i><i></i>
+                <div class="etapas" role="img" aria-label="Etapa 2 de 7">
+                  <i class="ok"></i><i class="act"></i><i></i><i></i><i></i><i></i><i></i>
                 </div>
-                <p class="et-lbl">Etapa 03 / 07 — Color</p>
+                <p class="et-lbl">Etapa 02 / 07 — Bocetos</p>
                 <!-- orden: idea · boceto · color · tipografía · render · ajustes · entrega -->
               </div>
             </div>
