@@ -149,6 +149,11 @@
     .estado{ font-size:11px; letter-spacing:3px; color:rgba(255,255,255,.55); margin:10px 0 0; }
     /* proyecto en proceso, sin pieza final: el proceso ocupa la columna derecha */
     .proy.sin-final{ grid-template-areas:"nom desc proc"; }
+    /* proyecto sin sección de proceso */
+    .proy.sin-proc{ grid-template-areas:"nom desc final"; }
+    .nota{ margin:12px 0 0; font-size:11px; line-height:1.7; letter-spacing:1px; color:rgba(255,255,255,.65); }
+    .nota a{ color:#fff; border-bottom:1px dotted rgba(255,255,255,.7); padding:0 2px; transition:background .2s steps(3), color .2s steps(3); }
+    .nota a:hover{ background:#fff; color:#000; }
 
     .lbl{ font-size:10px; letter-spacing:3px; text-transform:uppercase; color:rgba(255,255,255,.5); margin:0 0 9px; }
     .lbl::before{ content:"// "; }
@@ -208,16 +213,16 @@
 
     /* archivos apilados (cada uno es una pieza del proceso; clic para ampliar) */
     .fichas{ display:flex; align-items:flex-start; margin-top:22px; padding:0 0 48px 4px; }
-    .arch{ position:relative; flex:none; width:clamp(118px,29%,170px); padding:8px 8px 11px; background:#000; border:1px dotted #fff; box-shadow:5px 5px 0 rgba(255,255,255,.22); transition:transform .25s steps(3); }
+    .arch{ position:relative; flex:none; width:clamp(118px,29%,170px); padding:8px 8px 11px; background:#000; border:1px dotted #fff; box-shadow:5px 5px 0 rgba(255,255,255,.22); transform:scale(var(--s,1)); }
+    html:not(.prox) .arch{ transition:transform .2s steps(3); }
     .arch + .arch{ margin-left:-22px; }
     .arch:nth-child(2){ margin-top:20px; } .arch:nth-child(3){ margin-top:40px; }
-    .arch:hover{ transform:translateY(-6px); z-index:5; }
+    .arch:hover{ z-index:5; }
+    html:not(.prox) .arch:hover{ transform:scale(1.08); }
     .arch::before{ content:""; position:absolute; top:-1px; right:-1px; width:14px; height:14px; z-index:3; pointer-events:none;
       background:linear-gradient(225deg, #000 50%, rgba(255,255,255,.85) 50%); }
-    .arch .cel{ aspect-ratio:1/1; border-color:rgba(255,255,255,.5); }
-    .arch .cel::after{ content:""; position:absolute; inset:0; z-index:1; pointer-events:none; mix-blend-mode:multiply; transition:opacity .3s steps(4);
-      background:radial-gradient(rgba(0,0,0,.6) 1px, transparent 1.6px) 0 0/4px 4px; }
-    .arch .cel:hover::after{ opacity:0; }
+    .arch .cel{ aspect-ratio:auto; min-height:90px; border-color:rgba(255,255,255,.5); }
+    .arch .cel img{ position:static; display:block; width:100%; height:auto; object-fit:initial; filter:none; }   /* imagen completa, a color */
     .arch .cel span{ display:none; }
     .arch .cod{ margin:9px 0 0; font-size:15px; letter-spacing:2px; line-height:1; }
     .arch .nm{ margin:5px 0 0; font-size:10px; letter-spacing:1px; text-transform:uppercase; color:rgba(255,255,255,.7); }
@@ -254,6 +259,7 @@
         grid-template-areas:"nom" "final" "desc" "proc";
       }
       .proy.sin-final{ grid-template-areas:"nom" "desc" "proc"; }
+      .proy.sin-proc{ grid-template-areas:"nom" "final" "desc"; }
       .arch-grid{ grid-template-columns:minmax(0,1fr); }
       .carga s{ width:6px; }
       .nom h2{ margin-bottom:12px; }
@@ -342,7 +348,7 @@
         </article>
 
         <!-- ============ PROYECTO 02: SEMILLAS DE FUTURO ============ -->
-        <article class="proy rv" id="semillas" style="--d:1.4s">
+        <article class="proy sin-proc rv" id="semillas" style="--d:1.4s">
 
           <div class="nom">
             <p class="num">[02]</p>
@@ -364,19 +370,9 @@
           </div>
 
           <div class="final">
-            <p class="lbl">Pieza final</p>
-            <div class="pantalla">
-              <video controls loop muted playsinline preload="metadata" data-auto>
-                <source src="videos/semillas_final.mp4" type="video/mp4">
-              </video>
-            </div>
-          </div>
-
-          <div class="proc">
-            <p class="lbl">Proceso <em>— clic para ampliar</em></p>
-            <div class="tira">
-              <div class="cel"><img src="img/semillas1.jpg" alt=""><span>P-01</span></div>
-            </div>
+            <p class="lbl">Pieza final <em>— clic para ampliar</em></p>
+            <div class="pantalla amp"><img src="img/semillas1.jpg" alt=""></div>
+            <p class="nota">NOTA — Para visualizar la pieza completa: <a href="https://drive.google.com/file/d/1OuFUP1aVUdhggMy4iFnjRWvyD7QeGWI9/view?usp=sharing" target="_blank" rel="noopener">ABRIR EN GOOGLE DRIVE ►</a></p>
           </div>
         </article>
 
@@ -397,12 +393,12 @@
             <dl class="ficha">
               <dt>Enfoque</dt><dd>Portada musical / ilustración</dd>
               <dt>Programas</dt><dd>Krita</dd>
-              <dt>Rol</dt><dd>Concept & Character Design</dd>
+              <dt>Rol</dt><dd>Concept &amp; Character Design</dd>
             </dl>
             <blockquote class="cita">
               <em>Canción</em>
               <span>𝄞 Chongqing</span>
-              <span>gabotqm & sanitario</span>
+              <span>gabotqm &amp; sanitario</span>
             </blockquote>
           </div>
 
@@ -438,15 +434,15 @@
 
             <div class="fichas">
               <div class="arch">
-                <div class="cel"><img src="img/chongqing1.jpg" alt=""><span>P-01 · BOCETO</span></div>
+                <div class="cel"><img src="img/chongqing1.jpg" alt=""><span>P-01 · CONCEPT</span></div>
                 <p class="cod">P-01</p><p class="nm">Concept</p>
               </div>
               <div class="arch">
-                <div class="cel"><img src="img/chongqing2.jpg" alt=""><span>P-02 · BOCETO</span></div>
+                <div class="cel"><img src="img/chongqing2.jpg" alt=""><span>P-02 · BOCETO1</span></div>
                 <p class="cod">P-02</p><p class="nm">Boceto1</p>
               </div>
               <div class="arch">
-                <div class="cel"><img src="img/chongqing3.jpg" alt=""><span>P-03 · COLOR</span></div>
+                <div class="cel"><img src="img/chongqing3.jpg" alt=""><span>P-03 · BOCETO2</span></div>
                 <p class="cod">P-03</p><p class="nm">Boceto2</p>
               </div>
             </div>
@@ -576,6 +572,23 @@ $$('.carga').forEach(c => {
 
 /* clic en cualquier parte del archivo (no solo en la imagen) lo amplía */
 $$('.arch').forEach(a => a.addEventListener('click', e => { if (!e.target.closest('.cel')) a.querySelector('.cel').click(); }));
+
+/* los archivos de Chongqing crecen al acercar el cursor (igual que las filas del menú del inicio) */
+if (fino && !reduce) {
+  document.documentElement.classList.add('prox');
+  const cartas = $$('.arch'), ss = cartas.map(() => 1), mp = { x: -999, y: -999 };
+  addEventListener('pointermove', e => { mp.x = e.clientX; mp.y = e.clientY; });
+  (function tick(){
+    cartas.forEach((a, i) => {
+      const r = a.getBoundingClientRect();
+      const dx = Math.max(r.left - mp.x, 0, mp.x - r.right), dy = Math.max(r.top - mp.y, 0, mp.y - r.bottom), d = Math.hypot(dx, dy);
+      const tgt = a.matches(':hover') ? 1.12 : 1 + .05 * Math.exp(-(d * d) / (2 * 90 * 90));
+      ss[i] += (tgt - ss[i]) * .14;
+      a.style.setProperty('--s', ss[i].toFixed(3));
+    });
+    requestAnimationFrame(tick);
+  })();
+}
 
 /* ===== POLVO (mismo del inicio) ===== */
 if (!reduce) {
