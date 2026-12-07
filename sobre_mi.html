@@ -120,7 +120,7 @@
 
     /* ===== CRÉDITOS: tabla de 2 columnas con nodos cuadrados en las intersecciones (como la referencia) ===== */
     .cred{
-      position:relative; display:grid; grid-template-columns:1fr 1fr; width:min(100%,800px); margin:0 auto;
+      position:relative; display:grid; grid-template-columns:minmax(0,.78fr) minmax(0,1.22fr); width:min(calc(100% - 84px),800px); margin:0 auto;
       border-top:1px solid var(--linea); border-left:1px solid var(--linea);
     }
     .c{
@@ -136,8 +136,8 @@
     .c.der p{ text-align-last:right; }
     .c .k + p, .c .k + b{ margin-top:5px; }
 
-    /* retrato: ocupa la celda izquierda de su fila, hasta la altura de la lista */
-    .c.foto-c{ padding:5px; display:flex; grid-row:span 4; }
+    /* retrato: ocupa 4 filas de la columna izquierda (el padding lo hace más pequeño) */
+    .c.foto-c{ padding:14px 18px; display:flex; grid-row:span 4; }
 
     /* ===== RETRATO CON EFECTO PUZZLE: piezas que se desplazan y se intercambian ===== */
     .foto{ position:relative; flex:1; min-height:150px; overflow:hidden; background:#050505; }
@@ -155,16 +155,16 @@
     }
     .foto[data-err]::before{ content:attr(data-err); position:absolute; inset:0; z-index:3; display:flex; align-items:center; justify-content:center; text-align:center; white-space:pre-line; word-break:break-all; padding:10px; font-size:10px; line-height:1.7; letter-spacing:2px; color:rgba(255,255,255,.85); background:rgba(0,0,0,.9); }
 
-    /* pestaña de carpeta (CV) */
-.c.cv-c{ display:flex; flex-direction:column; justify-content:flex-end; align-items:flex-start; }
-.tab{
-  display:inline-block; margin-top:8px; padding:8px 30px 6px 16px;
-  background:#fff; color:#000; font-size:12px; font-weight:700; letter-spacing:3px;
-  clip-path:polygon(0 100%, 0 24%, 6% 0, 70% 0, 78% 24%, 100% 24%, 100% 100%);
-  transition:background .2s steps(3);
-}
-.tab:hover{ background:#8c8c8c; }
-    
+    /* pestaña de carpeta (CV), afuera de la tabla, al lado derecho */
+    .tab{
+      position:absolute; left:100%; top:44px;
+      writing-mode:vertical-rl;
+      padding:18px 9px 18px 7px;
+      background:#fff; color:#000; font-size:12px; font-weight:700; line-height:1; letter-spacing:3px;
+      clip-path:polygon(0 0, 76% 0, 100% 9%, 100% 91%, 76% 100%, 0 100%);
+    }
+    .tab:hover{ background:#8c8c8c; }
+
     /* nodos cuadrados en las intersecciones (los coloca el script) */
     .nd{ position:absolute; width:6px; height:6px; margin:-3px 0 0 -3px; background:#8c8c8c; pointer-events:none; animation:nodoIn .2s steps(2) 1.9s both; }
     @keyframes nodoIn{ from{ opacity:0; } }
@@ -187,12 +187,17 @@
     /* ===== CELULAR: una sola columna (aquí sí se desplaza) ===== */
     @media (max-width:700px){
       .scroll{ padding:22px 18px 28px; }
-      .cred{ grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr); }
+      .cred{ grid-template-columns:1fr; width:100%; }
       .c.vacia{ display:none; }
       .c.der{ text-align:left; }
       .c.der p{ text-align-last:left; }
-      .c.foto-c{ grid-row:auto; }
+      .c.foto-c{ grid-row:auto; padding:5px; }
       .foto{ min-height:0; aspect-ratio:1156 / 1292; }
+      .tab{
+        position:static; grid-column:1 / -1; justify-self:start; margin-top:12px;
+        writing-mode:horizontal-tb; padding:8px 26px 8px 14px;
+        clip-path:polygon(0 0, 84% 0, 100% 24%, 100% 100%, 0 100%);
+      }
       .centro{ padding:22px 0; }
       .cab{ font-size:10px; letter-spacing:2px; }
       .sec-titulo{ letter-spacing:4px; }
@@ -233,37 +238,35 @@
           <div class="centro">
             <section class="cred" id="cred">
 
-  <div class="c vacia rv"></div>
-  <div class="c rv"><span class="k">Porcel.anita</span><b>Ana María Vargas</b></div>
+              <div class="c vacia rv"></div>
+              <div class="c rv"><span class="k">Porcel.anita</span><b>Ana María Vargas</b></div>
 
-  <div class="c der rv"><span class="k">Animadora &amp; Artista visual</span><b>enfocada en la creación de mundos,</b><b>imágenes y narrativas audiovisuales</b></div>
+              <div class="c der rv"><span class="k">Animadora &amp; Artista visual</span><b>enfocada en la creación de mundos,</b><b>imágenes y narrativas audiovisuales</b></div>
+              <div class="c vacia rv"></div>
 
-  <!-- pestaña de carpeta → CV -->
-  <div class="c cv-c rv">
-    <span class="k">Curriculum</span>
-    <a class="tab" href="https://drive.google.com/file/d/1ARyV9CeuD41KNnO7KIyyzxCval3ul61n/view?usp=sharing" target="_blank" rel="noopener">___CV_</a>
-  </div>
+              <!-- la foto ocupa 4 filas de la columna izquierda -->
+              <div class="c foto-c rv"><div class="foto"><img src="img/quien_soy.JPG" alt="Retrato de Ana María"></div></div>
 
-  <!-- la foto ocupa 4 filas de la columna izquierda -->
-  <div class="c foto-c rv"><div class="foto"><img src="img/quien_soy.JPG" alt="Retrato de Ana María"></div></div>
+              <div class="c rv"><span class="k">Áreas de Trabajo</span><b>2D Animator</b><b>Visual Development Artist</b><b>Storyboard Artist</b><b>Mixed Media Animator</b><b>New Media Artist</b></div>
 
-  <div class="c rv"><span class="k">Áreas de Trabajo</span><b>2D Animator</b><b>Visual Development Artist</b><b>Storyboard Artist</b><b>Mixed Media Animator</b><b>New Media Artist</b></div>
+              <div class="c rv"><span class="k">Perfil</span>
+                <p>Artista visual y animadora. Mi nombre es Ana María, aunque mis amigos me llaman Anni, y desde que tengo memoria me encanta crear.</p>
+              </div>
 
-  <div class="c rv"><span class="k">Perfil</span>
-    <p>Artista visual y animadora. Mi nombre es Ana María, aunque mis amigos me llaman Anni, y desde que tengo memoria me encanta crear.</p>
-  </div>
+              <div class="c rv"><span class="k">Materiales</span>
+                <p>Siempre me gustó experimentar con nuevos materiales. Me fascinaba ver cómo el aceite burbujeaba
+                entre las acuarelas y las tintas se deslizaban con el soplo de un pitillo. Esa curiosidad sigue presente en mi trabajo.</p>
+              </div>
 
-  <div class="c rv"><span class="k">Materiales</span>
-    <p>Siempre me gustó experimentar con nuevos materiales. Me fascinaba ver cómo el aceite burbujeaba
-    entre las acuarelas y las tintas se deslizaban con el soplo de un pitillo. Esa curiosidad sigue presente en mi trabajo.</p>
-  </div>
+              <div class="c rv"><span class="k">Práctica</span>
+                <p>Trabajo con animación 2D y 3D, desarrollo visual, storyboard, animación híbrida e instalaciones audiovisuales e interactivas. Me interesa entender la imagen como un cuerpo
+                en constante transformación.</p>
+              </div>
 
-  <div class="c rv"><span class="k">Práctica</span>
-    <p>Trabajo con animación 2D y 3D, desarrollo visual, storyboard, animación híbrida e instalaciones audiovisuales e interactivas. Me interesa entender la imagen como un cuerpo
-    en constante transformación.</p>
-  </div>
+              <!-- pestaña de carpeta → CV (afuera de la tabla, a la derecha) -->
+              <a class="tab rv" style="--d:2.2s" href="https://drive.google.com/file/d/1ARyV9CeuD41KNnO7KIyyzxCval3ul61n/view?usp=sharing" target="_blank" rel="noopener">___CV_</a>
 
-</section>
+            </section>
           </div>
 
           <footer class="pie rv" style="--d:2s">
@@ -355,7 +358,7 @@ if (document.fonts && document.fonts.ready) document.fonts.ready.then(nodos);
     const D = Math.min(devicePixelRatio || 1, 2);
     W = Math.max(2, Math.round(foto.clientWidth * D)); H = Math.max(2, Math.round(foto.clientHeight * D));
     cv.width = base.width = W; cv.height = base.height = H;
-    const T = 54 * D; cols = Math.max(2, Math.round(W / T)); rows = Math.max(2, Math.round(H / T));
+    const T = 36 * D; cols = Math.max(2, Math.round(W / T)); rows = Math.max(2, Math.round(H / T));
     tw = W / cols; th = H / rows; fx = [];
     cubrir(); pintar();
   }
@@ -372,23 +375,24 @@ if (document.fonts && document.fonts.ready) document.fonts.ready.then(nodos);
     }
   }
   function nuevo(now){
-    const wT = I(1, Math.min(3, cols - 1)), hT = I(1, Math.min(2, rows - 1));
+    const wT = I(1, Math.min(4, cols - 1)), hT = I(1, Math.min(3, rows - 1));
     const c = I(0, cols - wT), r = I(0, rows - hT);
-    const o = { x: Math.round(c * tw), y: Math.round(r * th), w: Math.round(wT * tw), h: Math.round(hT * th), fin: now + R(450, 2000) };
-    if (Math.random() < .4) {
+    const o = { x: Math.round(c * tw), y: Math.round(r * th), w: Math.round(wT * tw), h: Math.round(hT * th), fin: now + R(500, 2600) };
+    if (Math.random() < .5) {
       let c2, r2, n = 0;
       do { c2 = I(0, cols - wT); r2 = I(0, rows - hT); n++; } while (n < 8 && c2 === c && r2 === r);
       o.t = 's'; o.x2 = Math.round(c2 * tw); o.y2 = Math.round(r2 * th);
     } else {
-      o.t = 'd'; o.dx = (Math.random() < .5 ? -1 : 1) * I(1, 3) * tw; o.dy = Math.random() < .35 ? (Math.random() < .5 ? -1 : 1) * th : 0;
+      o.t = 'd'; o.dx = (Math.random() < .5 ? -1 : 1) * I(1, 4) * tw;
+      o.dy = Math.random() < .5 ? (Math.random() < .5 ? -1 : 1) * I(1, 2) * th : 0;
     }
     return o;
   }
   function tick(){
     const now = performance.now();
     fx = fx.filter(f => f.fin > now);
-    const intentos = hover ? 3 : 1;
-    for (let i = 0; i < intentos; i++) if (fx.length < 9 && Math.random() < (hover ? .9 : .6)) fx.push(nuevo(now));
+    const intentos = hover ? 4 : 2;
+    for (let i = 0; i < intentos; i++) if (fx.length < 16 && Math.random() < (hover ? .95 : .75)) fx.push(nuevo(now));
     pintar();
   }
   function iniciar(){
@@ -450,3 +454,4 @@ if (!reduce) {
 
 </body>
 </html>
+
