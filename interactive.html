@@ -142,9 +142,11 @@
     .desc{ grid-area:desc; position:relative; z-index:2; }
     .final{ grid-area:final; position:relative; z-index:2; min-width:0; }
     .proc{ grid-area:proc; position:relative; z-index:2; min-width:0; }
+    .proy.sin-proc{ grid-template-areas:"nom desc final"; }   /* proyecto sin sección de proceso */
 
     .num{ font-size:11px; letter-spacing:3px; color:rgba(255,255,255,.5); margin:0 0 8px; }
     .nom h2{ font-weight:normal; font-size:clamp(18px,2.9vh,24px); letter-spacing:5px; line-height:1.15; margin:0 0 30px; text-transform:uppercase; word-break:break-word; }
+    .nom h2.largo{ letter-spacing:3px; font-size:clamp(16px,2.5vh,21px); }   /* nombres largos (p. ej. COLOMBIAMODA) sin cortarse */
     .anio{ font-size:12px; letter-spacing:3px; color:rgba(255,255,255,.75); margin:0; }
 
     .lbl{ font-size:10px; letter-spacing:3px; text-transform:uppercase; color:rgba(255,255,255,.5); margin:0 0 9px; }
@@ -167,6 +169,11 @@
     /* pie de foto de una pieza */
     .cap{ margin:10px 0 0; padding-left:10px; border-left:1px dotted rgba(255,255,255,.3); font-size:11px; letter-spacing:1px; line-height:1.5; color:rgba(255,255,255,.6); }
 
+    /* nota con enlace (igual que en Visual Development) */
+    .nota{ margin:12px 0 0; font-size:11px; line-height:1.7; letter-spacing:1px; color:rgba(255,255,255,.65); }
+    .nota a{ color:#fff; border-bottom:1px dotted rgba(255,255,255,.7); padding:0 2px; transition:background .2s steps(3), color .2s steps(3); }
+    .nota a:hover{ background:#fff; color:#000; }
+
     /* ===== PIEZA: la caja punteada se adapta al formato real del video o la imagen (JS escribe --ar) ===== */
     .pantalla{ position:relative; aspect-ratio:var(--ar,1.7778); max-width:calc(var(--ar,1.7778) * 74vh); border:1px dotted rgba(255,255,255,.6); background:#050505; overflow:hidden; }
     .pantalla::before{ content:"[ SIN SEÑAL ]"; position:absolute; inset:0; display:flex; align-items:center; justify-content:center; text-align:center; white-space:pre-line; font-size:11px; line-height:1.7; letter-spacing:3px; color:rgba(255,255,255,.35); }
@@ -176,6 +183,11 @@
     .pantalla.amp{ cursor:zoom-in; transition:border-color .2s steps(3), box-shadow .2s steps(3); }
     .pantalla.amp:hover, .pantalla.amp:focus-visible{ border-color:#fff; box-shadow:3px 3px 0 rgba(255,255,255,.35); outline:none; }
     .pantalla.amp[data-err]{ cursor:default; }
+
+    /* varias piezas finales: rejilla de 2 columnas; ".tres" = 3 columnas (ideal para videos verticales) */
+    .rejilla{ display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; align-items:start; }
+    .rejilla.tres{ grid-template-columns:repeat(3,minmax(0,1fr)); }
+    .rejilla .pantalla{ min-width:0; max-width:none; }
 
     /* miniaturas (videos o imágenes) */
     .tira{ display:grid; grid-template-columns:repeat(auto-fill,minmax(112px,1fr)); gap:10px; }
@@ -211,6 +223,7 @@
     /* ===== CELULAR ===== */
     @media (max-width:900px){
       .proy{ grid-template-columns:minmax(0,1fr); column-gap:0; grid-template-areas:"nom" "final" "desc" "proc"; }
+      .proy.sin-proc{ grid-template-areas:"nom" "final" "desc"; }
       .nom h2{ margin-bottom:12px; }
       .cab{ font-size:10px; letter-spacing:2px; }
       .lb-caja{ width:94%; height:80%; }
@@ -252,7 +265,7 @@
           <a href="#colombiamoda">[03] VISUALES PARA COLOMBIAMODA</a>
         </nav>
 
-        <!-- ============ PROYECTO 01: PAISAJE DIGITAL ============ -->
+        <!-- ============ PROYECTO 01: PAISAJE DIGITAL (6 piezas finales en rejilla + 6 imágenes de proceso) ============ -->
         <article class="proy rv" id="paisaje" style="--d:1.2s">
           <div class="nom">
             <p class="num">[01]</p>
@@ -263,8 +276,8 @@
           <div class="desc">
             <p class="lbl">Descripción</p>
             <p>Un paisaje digital que aparece y desaparece a través de la interacción del espectador. Fragmentos y memorias emergen sobre la pantalla como pintura sobre celuloide.
-            Pieza experimental e interactiva desarrollada en TouchDesigner, en el marco de la investigación-creación "Narrativas en Movimiento". La obra explora la integración de 
-            subtextos narrativos en una instalación de animación experimental inspirada en la técnica análoga de pintura sobre celuloide. A través de seis escenas, propone una 
+            Pieza experimental e interactiva desarrollada en TouchDesigner, en el marco de la investigación-creación "Narrativas en Movimiento". La obra explora la integración de
+            subtextos narrativos en una instalación de animación experimental inspirada en la técnica análoga de pintura sobre celuloide. A través de seis escenas, propone una
             experiencia inmersiva en la que la narrativa se transforma y reconstruye continuamente a partir de las acciones del espectador.</p>
             <dl class="ficha">
               <dt>Técnica</dt><dd>Animación cuadro a cuadro · Instalación interactiva · Animación experimental · Arte generativo</dd>
@@ -279,24 +292,28 @@
           </div>
 
           <div class="final">
-            <p class="lbl">Pieza final</p>
-            <div class="pantalla"><video controls loop muted playsinline preload="metadata" data-auto><source src="videos/instalacion1.mp4" type="video/mp4"></video></div>
+            <p class="lbl">Piezas finales <em>— las 6 escenas</em></p>
+            <div class="rejilla">
+              <div class="pantalla"><video controls loop muted playsinline preload="metadata" data-auto><source src="videos/instalacion1.mp4" type="video/mp4"></video></div>
+              <div class="pantalla"><video controls loop muted playsinline preload="metadata" data-auto><source src="videos/instalacion2.mp4" type="video/mp4"></video></div>
+              <div class="pantalla"><video controls loop muted playsinline preload="metadata" data-auto><source src="videos/instalacion3.mp4" type="video/mp4"></video></div>
+              <div class="pantalla"><video controls loop muted playsinline preload="metadata" data-auto><source src="videos/instalacion4.mp4" type="video/mp4"></video></div>
+              <div class="pantalla"><video controls loop muted playsinline preload="metadata" data-auto><source src="videos/instalacion5.mp4" type="video/mp4"></video></div>
+              <div class="pantalla"><video controls loop muted playsinline preload="metadata" data-auto><source src="videos/instalacion6.mp4" type="video/mp4"></video></div>
+            </div>
+            <!-- CAMBIAR: confirma que este es el enlace de Paisaje Digital (es el mismo de Semillas de futuro) -->
+            <p class="nota">NOTA — Para ver la pieza completa: <a href="https://drive.google.com/file/d/1OuFUP1aVUdhggMy4iFnjRWvyD7QeGWI9/view?usp=sharing" target="_blank" rel="noopener">ABRIR EN GOOGLE DRIVE ►</a></p>
           </div>
 
           <div class="proc">
-            <p class="lbl">Escenas e imágenes <em>— clic para ampliar</em></p>
+            <p class="lbl">Proceso <em>— clic para ampliar</em></p>
             <div class="tira">
-              <div class="cel"><video muted loop playsinline preload="metadata" data-auto><source src="videos/instalacion2.mp4" type="video/mp4"></video><span>P-01</span></div>
-              <div class="cel"><video muted loop playsinline preload="metadata" data-auto><source src="videos/instalacion3.mp4" type="video/mp4"></video><span>P-02</span></div>
-              <div class="cel"><video muted loop playsinline preload="metadata" data-auto><source src="videos/instalacion4.mp4" type="video/mp4"></video><span>P-03</span></div>
-              <div class="cel"><video muted loop playsinline preload="metadata" data-auto><source src="videos/instalacion5.mp4" type="video/mp4"></video><span>P-04</span></div>
-              <div class="cel"><video muted loop playsinline preload="metadata" data-auto><source src="videos/instalacion6.mp4" type="video/mp4"></video><span>P-05</span></div>
-              <div class="cel"><img src="img/instalacion1.jpg" alt=""><span>P-06</span></div>
-              <div class="cel"><img src="img/instalacion2.jpg" alt=""><span>P-07</span></div>
-              <div class="cel"><img src="img/instalacion3.jpg" alt=""><span>P-08</span></div>
-              <div class="cel"><img src="img/instalacion4.jpg" alt=""><span>P-09</span></div>
-              <div class="cel"><img src="img/instalacion5.jpg" alt=""><span>P-10</span></div>
-              <div class="cel"><img src="img/instalacion6.jpg" alt=""><span>P-11</span></div>
+              <div class="cel"><img src="img/instalacion1.jpg" alt=""><span>P-01</span></div>
+              <div class="cel"><img src="img/instalacion2.jpg" alt=""><span>P-02</span></div>
+              <div class="cel"><img src="img/instalacion3.jpg" alt=""><span>P-03</span></div>
+              <div class="cel"><img src="img/instalacion4.jpg" alt=""><span>P-04</span></div>
+              <div class="cel"><img src="img/instalacion5.jpg" alt=""><span>P-05</span></div>
+              <div class="cel"><img src="img/instalacion6.jpg" alt=""><span>P-06</span></div>
             </div>
           </div>
         </article>
@@ -312,10 +329,10 @@
           <div class="desc">
             <p class="lbl">Descripción</p>
             <p>Polanima hace parte de una de las 3 piezas que conforman la instalación audiovisual, titulada "Espectros urbanos", cuyo origen
-            nace en la investigación acerca de las huellas memorias nocturnas del Carlos E. Restrepo. 
-            La pieza consiste en una proyección audiovisual sobre objetos tridimensionales, utilizando botellas de cerveza intervenidas para funcionar como superficies de proyección. 
-            En su interior se incorporó papel mantequilla y, en su exterior, se aplicó spray de vidrio esmerilado para favorecer la difusión de la luz y la visibilidad de las imágenes 
-            proyectadas. Las animaciones fueron desarrolladas en 2D y posteriormente integradas y postproducidas en TouchDesigner, adaptando su composición visual a las características 
+            nace en la investigación acerca de las huellas memorias nocturnas del Carlos E. Restrepo.
+            La pieza consiste en una proyección audiovisual sobre objetos tridimensionales, utilizando botellas de cerveza intervenidas para funcionar como superficies de proyección.
+            En su interior se incorporó papel mantequilla y, en su exterior, se aplicó spray de vidrio esmerilado para favorecer la difusión de la luz y la visibilidad de las imágenes
+            proyectadas. Las animaciones fueron desarrolladas en 2D y posteriormente integradas y postproducidas en TouchDesigner, adaptando su composición visual a las características
             de los objetos y al espacio de proyección.</p>
             <dl class="ficha">
               <dt>Técnica</dt><dd>Animación 2D · Proyección sobre objetos · Composición audiovisual</dd>
@@ -351,18 +368,18 @@
           </div>
         </article>
 
-        <!-- ============ PROYECTO 03: VISUALES PARA COLOMBIAMODA ============ -->
-        <article class="proy rv" id="colombiamoda" style="--d:1.6s">
+        <!-- ============ PROYECTO 03: VISUALES PARA COLOMBIAMODA (3 videos verticales como piezas finales) ============ -->
+        <article class="proy sin-proc rv" id="colombiamoda" style="--d:1.6s">
           <div class="nom">
             <p class="num">[03]</p>
-            <h2>VISUALES PARA<br>COLOMBIAMODA</h2>
+            <h2 class="largo">VISUALES PARA<br>COLOMBIAMODA</h2>
             <p class="anio">202X</p> <!-- CAMBIAR: año -->
           </div>
 
           <div class="desc">
             <p class="lbl">Descripción</p>
             <p>Recopilación de fragmentos para las visuales de una pasarela de Colombiamoda 2026. La propuesta tomó como eje conceptual la latencia y como referente visual el proceso de crecimiento
-            de las plantas, de este modo, la pasarela se dividió en tres momentos: Raíz, Capullo y Flor. stos fragmentos corresponden al momento Capullo, caracterizado por figuras envolventes, colores 
+            de las plantas, de este modo, la pasarela se dividió en tres momentos: Raíz, Capullo y Flor. Estos fragmentos corresponden al momento Capullo, caracterizado por figuras envolventes, colores
             quebrados y formas ondulantes que sugieren un estado de transformación. En su transición hacia Flor, aparecen estelas de luz y patrones inspirados en mandalas, evocando la expansión y el florecimiento.</p>
             <dl class="ficha">
               <dt>Técnica</dt><dd>Arte generativo · Animación 3D</dd>
@@ -372,15 +389,11 @@
           </div>
 
           <div class="final">
-            <p class="lbl">Pieza final</p>
-            <div class="pantalla"><video controls loop muted playsinline preload="metadata" data-auto><source src="videos/colombiamoda1.mp4" type="video/mp4"></video></div>
-          </div>
-
-          <div class="proc">
-            <p class="lbl">Más visuales <em>— clic para ampliar</em></p>
-            <div class="tira">
-              <div class="cel"><video muted loop playsinline preload="metadata" data-auto><source src="videos/colombiamoda2.mp4" type="video/mp4"></video><span>V-02</span></div>
-              <div class="cel"><video muted loop playsinline preload="metadata" data-auto><source src="videos/colombiamoda3.mp4" type="video/mp4"></video><span>V-03</span></div>
+            <p class="lbl">Piezas finales</p>
+            <div class="rejilla tres">
+              <div class="pantalla"><video controls loop muted playsinline preload="metadata" data-auto><source src="videos/colombiamoda1.mp4" type="video/mp4"></video></div>
+              <div class="pantalla"><video controls loop muted playsinline preload="metadata" data-auto><source src="videos/colombiamoda2.mp4" type="video/mp4"></video></div>
+              <div class="pantalla"><video controls loop muted playsinline preload="metadata" data-auto><source src="videos/colombiamoda3.mp4" type="video/mp4"></video></div>
             </div>
           </div>
         </article>
@@ -536,3 +549,4 @@ if (!reduce) {
 
 </body>
 </html>
+
