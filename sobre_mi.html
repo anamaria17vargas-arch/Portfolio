@@ -2,345 +2,322 @@
 <html lang="es">
 <head>
   <meta charset="UTF-8">
-  <title>SOBRE MÍ</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>QUIÉN SOY??????? — ARCHIVO</title>
 
-  <!-- Fuente pixel -->
-  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+  <!-- Diagnóstico: si la imagen no carga, la propia página dice por qué -->
+  <script>
+    addEventListener('error', function (e) {
+      var t = e.target;
+      if (!t || t.tagName !== 'IMG' || !t.closest) return;
+      var caja = t.closest('.foto'); if (!caja || caja._chk) return;
+      var ruta = t.getAttribute('src'); caja._chk = true;
+      caja.setAttribute('data-err', 'NO SE PUDO CARGAR\n' + ruta);
+      fetch(ruta, { method: 'HEAD', cache: 'no-store' }).then(function (r) {
+        var msg;
+        if (!r.ok) msg = 'NO SE ENCUENTRA (' + r.status + ')\n' + ruta + '\nrevisa carpeta, nombre y extension';
+        else {
+          var n = parseInt(r.headers.get('content-length') || '0', 10);
+          msg = (n && n < 2000) ? 'ARCHIVO VACIO O INCOMPLETO\n' + ruta + '\nsubelo de nuevo' : 'EXISTE PERO NO ES UNA IMAGEN VALIDA\n' + ruta + '\nguardala de nuevo como PNG o JPG';
+        }
+        caja.setAttribute('data-err', msg);
+      }).catch(function () {});
+    }, true);
+  </script>
 
   <style>
-    body {
-      margin: 0;
-      background: black;
-      height: 100vh;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      overflow: hidden;
-
-      /* ===== CURSOR CUSTOM 24x24 ===== */
-      cursor: url("img/cursor.png") 12 12, auto;
+    :root{
+      --mono: "Courier New",Courier,monospace;
+      --bruma1: 210,210,210;
+      --bruma2: 140,140,140;
+      --linea: rgba(255,255,255,.3);
     }
 
-    a {
-      cursor: url("img/cursor.png") 12 12, pointer;
+    /* ===== TRANSICIÓN ENTRE PÁGINAS (igual que en index) ===== */
+    @view-transition { navigation: auto; }
+    ::view-transition-old(root){ animation: .6s steps(6) both vt-salir; }
+    ::view-transition-new(root){ animation: .7s steps(7) both vt-entrar; }
+    @keyframes vt-salir{ to{ opacity:0; } }
+    @keyframes vt-entrar{ from{ opacity:0; } }
+
+    *{ box-sizing:border-box; }
+    body{
+      margin:0; background:black; height:100vh; overflow:hidden;
+      display:flex; justify-content:center; align-items:center;
+      font-family:var(--mono); color:#fff;
+    }
+    a{ color:inherit; text-decoration:none; }
+
+    #polvo{ position:fixed; inset:0; width:100%; height:100%; pointer-events:none; z-index:5; }
+
+    .glitch-global{
+      position:fixed; inset:0; pointer-events:none; z-index:6; opacity:.18; mix-blend-mode:overlay;
+      background:repeating-linear-gradient(0deg, rgba(255,255,255,.02), rgba(255,255,255,.02) 1px, transparent 1px, transparent 2px);
+      animation:scan 8s linear infinite;
+    }
+    .glitch-global::after{
+      content:""; position:absolute; left:0; right:0; height:90px; top:-90px;
+      background:linear-gradient(transparent, rgba(255,255,255,.12), transparent);
+      animation:barrido 9s linear infinite;
+    }
+    @keyframes barrido{ to{ top:100%; } }
+    @keyframes scan{ from{ transform:translateY(0); } to{ transform:translateY(20px); } }
+
+    .marco{ width:100vw; height:100vh; position:relative; z-index:2; }
+    .con-marco .marco{ width:90vw; height:90vh; background:#0d0d0d; padding:22px; border:1px dotted white; }
+    .con-marco .marco::before{ content:""; position:absolute; inset:6px; border:1px dotted rgba(255,255,255,.4); pointer-events:none; }
+    .con-marco .hoja{ border:1px dotted white; }
+    @media (max-width:768px){ .con-marco .marco{ width:98vw; height:98vh; padding:8px; } }
+
+    .marco::after{
+      content:""; position:absolute; inset:0; pointer-events:none; opacity:.09; mix-blend-mode:overlay;
+      background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+      animation:ruido 3s steps(2) infinite;
+    }
+    @keyframes ruido{ 0%{ transform:translate(0,0); } 50%{ transform:translate(-1px,1px); } 100%{ transform:translate(0,0); } }
+
+    .hoja{ width:100%; height:100%; background:black; position:relative; overflow:hidden; display:flex; flex-direction:column; }
+    .hoja::after{ content:""; position:absolute; inset:0; pointer-events:none; z-index:3; box-shadow:inset 0 0 160px 30px rgba(0,0,0,.75); }
+    .nebula{ position:absolute; inset:-15%; pointer-events:none; z-index:0; animation:deriva 12s steps(6) infinite alternate; }
+    .nebula::before, .nebula::after{ content:""; position:absolute; inset:0; }
+    .nebula::before{
+      background:repeating-conic-gradient(rgba(var(--bruma1),.22) 0 25%, transparent 0 50%) 0 0/4px 4px;
+      -webkit-mask-image:radial-gradient(40% 35% at 25% 30%, #000, transparent 70%); mask-image:radial-gradient(40% 35% at 25% 30%, #000, transparent 70%);
+    }
+    .nebula::after{
+      background:repeating-conic-gradient(rgba(var(--bruma2),.22) 0 25%, transparent 0 50%) 0 0/4px 4px;
+      -webkit-mask-image:radial-gradient(35% 40% at 75% 70%, #000, transparent 70%); mask-image:radial-gradient(35% 40% at 75% 70%, #000, transparent 70%);
+    }
+    @keyframes deriva{ from{ opacity:.45; } to{ opacity:1; } }
+    @keyframes parpadeo{ 50%{ opacity:0; } }
+    .cur{ animation:parpadeo 1.1s steps(1) infinite; }
+
+    .js .rv{ opacity:0; transition:opacity 1s steps(5); transition-delay:var(--d,0s); }
+    .js .rv.in{ opacity:1; }
+
+    /* ===== BARRA SUPERIOR ===== */
+    .cab{
+      position:relative; z-index:4; flex:none; height:42px; padding:0 22px;
+      display:flex; align-items:center; justify-content:space-between;
+      font-size:11px; letter-spacing:3px; text-transform:uppercase; color:rgba(255,255,255,.75);
+      border-bottom:1px dotted rgba(255,255,255,.35); background:rgba(0,0,0,.6);
+    }
+    .cab a{ padding:3px 8px; margin-left:-8px; transition:background .2s steps(3), color .2s steps(3); }
+    .cab a:hover{ background:#fff; color:#000; }
+
+    .scroll{
+      position:relative; z-index:2; flex:1; min-height:0; overflow-y:auto; overflow-x:hidden;
+      padding:26px clamp(18px,4vw,52px) 34px; scroll-behavior:smooth;
+      scrollbar-width:thin; scrollbar-color:rgba(255,255,255,.35) transparent;
     }
 
-    /* ===== MARCO UNIFICADO ===== */
-    .marco {
-      width: 90vw;
-      height: 90vh;
-      background-color: #0d0d0d;
-      padding: 22px;
-      box-sizing: border-box;
-      border: 1px dotted white;
-      position: relative;
+    .sec-titulo{ font-size:clamp(18px,3vh,26px); letter-spacing:7px; line-height:1; margin:0 0 10px; font-weight:normal; text-shadow:0 0 8px rgba(255,255,255,.25); overflow-wrap:anywhere; }
+    .sec-titulo .pr{ color:rgba(255,255,255,.5); }
+    .sec-sub{ font-size:12px; letter-spacing:1px; color:rgba(255,255,255,.55); margin:0 0 14px; }
+
+    /* ===== CRÉDITOS: rejilla de 2 columnas con nodos en las intersecciones (referencia) ===== */
+    .cred{
+      position:relative; display:grid; grid-template-columns:1fr 1fr; max-width:900px; margin:34px auto 20px;
+      border-top:1px solid var(--linea); border-left:1px solid var(--linea);
+    }
+    .c{
+      min-width:0; padding:10px 12px; border-right:1px solid var(--linea); border-bottom:1px solid var(--linea);
+      font-size:13px; line-height:1.45; letter-spacing:1px; text-transform:uppercase;
+      transition:background .2s steps(3), opacity 1s steps(5);
+    }
+    .c:not(.vacia):hover{ background:rgba(255,255,255,.045); }
+    .c.der{ text-align:right; }
+    .c .k{ display:block; margin-bottom:4px; font-size:10px; letter-spacing:3px; color:rgba(255,255,255,.5); }
+    .c b{ display:block; font-weight:normal; }
+    .c p{ margin:0; font-size:12px; line-height:1.75; letter-spacing:.5px; text-transform:none; color:rgba(255,255,255,.82); text-align:justify; text-justify:inter-word; hyphens:auto; -webkit-hyphens:auto; }
+    .c.foto-c{ padding:6px; }
+
+    /* retrato: blanco y negro con grano; con el cursor recupera el color */
+    .foto{ position:relative; overflow:hidden; aspect-ratio:4/3; background:#050505; }
+    .foto img{ display:block; width:100%; height:100%; object-fit:cover; object-position:50% 30%; filter:grayscale(1) contrast(1.5) brightness(1.05); transition:filter .3s steps(4); }
+    .foto:hover img{ filter:none; }
+    .foto::after{
+      content:""; position:absolute; inset:0; pointer-events:none; opacity:.4; mix-blend-mode:overlay;
+      background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='140' height='140'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='1.1' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+    }
+    .foto[data-err]::before{ content:attr(data-err); position:absolute; inset:0; z-index:3; display:flex; align-items:center; justify-content:center; text-align:center; white-space:pre-line; word-break:break-all; padding:10px; font-size:10px; line-height:1.7; letter-spacing:2px; color:rgba(255,255,255,.85); background:rgba(0,0,0,.9); }
+
+    /* nodos cuadrados en las intersecciones (los coloca el script) */
+    .nd{ position:absolute; width:6px; height:6px; margin:-3px 0 0 -3px; background:#8c8c8c; pointer-events:none; animation:nodoIn .2s steps(2) 1.9s both; }
+    @keyframes nodoIn{ from{ opacity:0; } }
+
+    /* ===== PIE: NAVEGACIÓN ENTRE SECCIONES ===== */
+    .pie{ margin-top:30px; padding-top:22px; border-top:1px dotted rgba(255,255,255,.55); }
+    .pie-nav{ display:flex; flex-wrap:wrap; gap:8px 10px; font-size:11px; letter-spacing:2px; text-transform:uppercase; }
+    .pie-nav a{ padding:5px 10px; border:1px dotted rgba(255,255,255,.35); color:rgba(255,255,255,.7); transition:background .2s steps(3), color .2s steps(3); }
+    .pie-nav a:hover{ background:#fff; color:#000; }
+    .pie-nav a.act{ color:#fff; border-color:#fff; }
+
+    /* ===== CELULAR: una sola columna ===== */
+    @media (max-width:700px){
+      .cred{ grid-template-columns:1fr; }
+      .c.vacia{ display:none; }
+      .c.der{ text-align:left; }
+      .cab{ font-size:10px; letter-spacing:2px; }
+      .sec-titulo{ letter-spacing:4px; }
     }
 
-    .marco::before {
-      content: "";
-      position: absolute;
-      inset: 6px;
-      border: 1px dotted rgba(255,255,255,0.4);
-      pointer-events: none;
+    @media (prefers-reduced-motion: reduce){
+      *{ animation:none !important; transition-duration:.01ms !important; }
+      .js .rv{ opacity:1; }
+      #polvo{ display:none; }
     }
-
-    .marco::after {
-      content: "";
-      position: absolute;
-      inset: 0;
-      background-image: url("https://grainy-gradients.vercel.app/noise.svg");
-      opacity: 0.07;
-      mix-blend-mode: overlay;
-      animation: ruido 3s steps(2) infinite;
-      pointer-events: none;
-    }
-
-    @keyframes ruido {
-      0% { transform: translate(0,0); }
-      50% { transform: translate(-1px,1px); }
-      100% { transform: translate(0,0); }
-    }
-
-    /* ===== HOJA ===== */
-    .hoja {
-      width: 100%;
-      height: 100%;
-      background: black;
-      border: 1px dotted white;
-      position: relative;
-      overflow-y: auto;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      padding: 80px 20px 60px;
-      box-sizing: border-box;
-    }
-
-    .hoja::-webkit-scrollbar { display: none; }
-
-    /* ===== ENCABEZADO ===== */
-    .titulo-marco {
-      position: absolute;
-      top: 14px;
-      left: 22px;
-      font-family: "Courier New", monospace;
-      font-size: 13px;
-      letter-spacing: 3px;
-      color: rgba(255,255,255,0.75);
-    }
-
-    /* ===== TÍTULO PIXEL ===== */
-    .titulo-seccion {
-      font-family: 'Press Start 2P', monospace;
-      font-size: 26px;
-      letter-spacing: 6px;
-      color: white;
-      margin-top: -18px;
-      margin-bottom: 10px;
-      text-align: center;
-      text-shadow:
-        0 0 4px rgba(255,255,255,0.6),
-        0 0 8px rgba(255,255,255,0.3),
-        2px 2px 0 rgba(255,255,255,0.15);
-      animation: flicker 3.5s infinite;
-    }
-
-    @keyframes flicker {
-      0% { opacity: 1; }
-      10% { opacity: .7; }
-      15% { opacity: 1; }
-      100% { opacity: 1; }
-    }
-
-    /* ===== DECORACIÓN ===== */
-    .decoracion {
-      font-family: "Courier New", monospace;
-      font-size: 14px;
-      letter-spacing: 2px;
-      color: rgba(255,255,255,0.6);
-      margin: 10px 0 40px;
-      text-align: center;
-    }
-
-    /* ===== SOBRE MI ===== */
-    .sobre-mi {
-      display: flex;
-      gap: 40px;
-      align-items: flex-start;
-      justify-content: center;
-      width: 100%;
-      max-width: 900px;
-      margin-bottom: 40px;
-    }
-
-    .sobre-mi img {
-      width: 350px;
-      height: auto;
-      margin-top: 40px;
-    }
-
-    /* ===== TITULO NOMBRE ===== */
-    .titulo-nombre {
-      font-family: "Courier New", monospace;
-      font-size: 13px;
-      letter-spacing: 3px;
-      text-transform: uppercase;
-      font-weight: bold;
-      color: rgba(255,255,255,0.85);
-      margin-bottom: 16px;
-    }
-
-    .texto-sobre-mi {
-  max-width: 500px;
-  font-family: "Times New Roman", Georgia, serif;
-  font-size: 14px;
-  letter-spacing: 1px;
-  line-height: 1.6;
-  color: rgba(255,255,255,0.75);
-  text-align: left;
-
-  padding-top: 48px; /* ← baja el texto para alinearlo con la imagen */
-}
-
-    /* ===== MENÚ ===== */
-    .menu {
-      margin-top: auto;
-      display: flex;
-      gap: 18px;
-      flex-wrap: wrap;
-      justify-content: center;
-    }
-
-    .menu a {
-      background: white;
-      color: black;
-      padding: 10px 18px;
-      text-decoration: none;
-      font-size: 11px;
-      letter-spacing: 2px;
-      font-family: "Times New Roman", Georgia, serif;
-      border: 1px dotted white;
-    }
-
-    .menu a:hover {
-      background: black;
-      color: white;
-    }
-
-    /* ===== RESPONSIVE ===== */
-    @media (max-width: 768px) {
-      .sobre-mi {
-        flex-direction: column;
-        align-items: center;
-        text-align: center;
-      }
-
-      .texto-sobre-mi {
-        text-align: center;
-        padding-top: 0;
-      }
-    }
-    /* ===== MAPA DEL ARCHIVO ===== */
-
-.mapa-archivo {
-  margin-top: auto;
-  padding-top: 30px;
-
-  display: flex;
-  justify-content: center;
-  gap: 60px;
-  flex-wrap: wrap;
-
-  align-items: flex-start;
-}
-
-.categoria {
-  text-align: center;
-}
-
-.categoria-titulo {
-  display: inline-block;
-  background: white;
-  color: black;
-  padding: 8px 14px;
-  border: 1px dotted white;
-  font-size: 10px;
-  letter-spacing: 2px;
-  font-family: "Times New Roman", Georgia, serif;
-  margin-bottom: 10px;
-}
-
-.obras {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-
-.obras a {
-  color: rgba(255,255,255,0.75);
-  text-decoration: none;
-  font-family: "Courier New", monospace;
-  font-size: 11px;
-  letter-spacing: 2px;
-}
-
-.obras a:hover {
-  color: white;
-}
-
-.sobre-mi-link {
-  display: flex;
-  align-items: flex-start;
-}
-
-.sobre-mi-link a {
-  background: white;
-  color: black;
-  padding: 8px 14px;
-  text-decoration: none;
-  font-size: 10px;
-  letter-spacing: 2px;
-  border: 1px dotted white;
-  font-family: "Times New Roman", Georgia, serif;
-}
   </style>
+  <script>document.documentElement.classList.add('js')</script>
 </head>
 
-<body>
+<body class="con-marco">
+
+  <canvas id="polvo"></canvas>
+  <div class="glitch-global"></div>
 
   <div class="marco">
     <div class="hoja">
+      <div class="nebula"></div>
 
-      <div class="titulo-marco">ARCHIVO VISUAL / ANIMACIÓN EXPERIMENTAL</div>
+      <header class="cab rv" style="--d:.2s">
+        <a href="index.html">◄ INICIO</a>
+        <span>06 / 06 &nbsp; ARCHIVO EN USO</span>
+      </header>
 
-      <div class="titulo-seccion">SOBRE MÍ</div>
+      <main class="scroll" id="scroll">
 
-      <div class="decoracion">
-        ｡ ･: *: ･ ﾟ ★ ,｡ ･: *: ･ ﾟ ☆｡ ･: *: ･ ﾟ ★ ,｡ ･: *: ･ ﾟ ☆｡ ･: *:
-      </div>
+        <h1 class="sec-titulo rv" style="--d:.5s"><span class="pr">&gt;</span> QUIÉN SOY???????<span class="cur">_</span></h1>
+        <p class="sec-sub rv" style="--d:.8s">PERFIL EN EL ARCHIVO</p>
 
-      <div class="sobre-mi">
-        <img src="img/yo.png" alt="Retrato">
+        <!-- créditos: cada fila son dos celdas (izquierda | derecha); .vacia = celda sin contenido -->
+        <section class="cred" id="cred">
 
-        <div class="texto-sobre-mi">
-          <div class="titulo-nombre">ANA MARIA VARGAS</div>
+          <div class="c vacia rv"></div>
+          <div class="c rv"><span class="k">06 / 06</span><b>Ana María Vargas</b></div>
 
-          <p>
-            Artista visual enfocada en la creación de entornos y narrativas experimentales.
+          <div class="c der rv"><span class="k">Artista visual</span><b>enfocada en entornos</b><b>y narrativas experimentales</b></div>
+          <div class="c vacia rv"></div>
+
+          <div class="c foto-c rv"><div class="foto"><img src="img/yo.png" alt="Retrato de Ana María"></div></div>
+          <div class="c rv"><span class="k">Trabajo con</span><b>Animación 2D</b><b>Animación 3D</b><b>Instalación audiovisual</b><b>Software en tiempo real</b></div>
+
+          <div class="c vacia rv"></div>
+          <div class="c rv"><span class="k">Perfil</span>
+            <p>Artista visual enfocada en la creación de entornos y narrativas experimentales.
             Mi nombre es Ana María, aunque mis amigos me llaman Anni...
-            Y desde que tengo memoria, me encanta crear.
-          </p>
+            Y desde que tengo memoria, me encanta crear.</p>
+          </div>
 
-          <p>
-            Siempre me gustó experimentar con nuevos materiales. Me fascinaba ver cómo el aceite burbujeaba 
-            entre las acuarelas y las tintas se deslizaban con el soplo de un pitillo.
-          </p>
+          <div class="c rv"><span class="k">Materiales</span>
+            <p>Siempre me gustó experimentar con nuevos materiales. Me fascinaba ver cómo el aceite burbujeaba
+            entre las acuarelas y las tintas se deslizaban con el soplo de un pitillo.</p>
+          </div>
+          <div class="c vacia rv"></div>
 
-          <p>
-            Trabajo con animación 2D y 3D, instalación audiovisual y experimentación con software en tiempo real,
-            entendiendo la imagen como un cuerpo que se transforma, falla y se reescribe.
-          </p>
-        </div>
-      </div>
+          <div class="c vacia rv"></div>
+          <div class="c rv"><span class="k">Práctica</span>
+            <p>Trabajo con animación 2D y 3D, instalación audiovisual y experimentación con software en tiempo real,
+            entendiendo la imagen como un cuerpo que se transforma, falla y se reescribe.</p>
+          </div>
 
-      <div class="decoracion">•✦───────────•✧</div>
+        </section>
 
-      <div class="mapa-archivo">
+        <footer class="pie rv" style="--d:2s">
+          <nav class="pie-nav">
+            <a href="index.html">◄ INICIO</a>
+            <a href="animacion_2d.html">01 ANIMACIÓN 2D</a>
+            <a href="visual_development.html">02 VISUAL DEVELOPMENT</a>
+            <a href="storyboard.html">03 STORYBOARD</a>
+            <a href="animacion_hibrida.html">04 ANIMACIÓN HÍBRIDA</a>
+            <a href="interactive.html">05 INTERACTIVE</a>
+            <a class="act" href="sobre_mi.html">► 06 QUIÉN SOY???????</a>
+          </nav>
+        </footer>
 
-  <div class="sobre-mi-link">
-    <a href="index.html">INICIO</a>
-  </div>
-
-  <div class="categoria">
-    <div class="categoria-titulo">ANIMACIÓN 3D</div>
-
-    <div class="obras">
-      <a href="la_noche.html">LA_NOCHE</a>
-      <a href="error_404.html">ERROR_404</a>
+      </main>
     </div>
   </div>
 
-  <div class="categoria">
-    <div class="categoria-titulo">ANIMACIÓN 2D</div>
+<script>
+const $ = s => document.querySelector(s);
+const $$ = s => [...document.querySelectorAll(s)];
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const fino = matchMedia('(hover:hover) and (pointer:fine)').matches;
 
-    <div class="obras">
-      <a href="tren.html">TREN</a>
-      <a href="deterioro.html">DETERIORO</a>
-    </div>
-  </div>
+/* las celdas aparecen una tras otra, como los créditos */
+$$('.c').forEach((c, i) => c.style.setProperty('--d', (1 + i * .12).toFixed(2) + 's'));
+requestAnimationFrame(() => requestAnimationFrame(() => $$('.rv').forEach(e => e.classList.add('in'))));
 
-  <div class="categoria">
-    <div class="categoria-titulo">INSTALACIÓN AUDIOVISUAL</div>
+/* tecla M: alterna los márgenes (igual que en el inicio) */
+addEventListener('keydown', e => { if (e.key === 'm' || e.key === 'M') document.body.classList.toggle('con-marco'); });
 
-    <div class="obras">
-      <a href="paisaje_digital.html">PAISAJE_DIGITAL</a>
-      <a href="polanima.html">POLANIMA</a>
-    </div>
-  </div>
+/* ===== NODOS CUADRADOS en cada intersección de la rejilla ===== */
+const cred = $('#cred');
+function unicos(a){ a.sort((x, y) => x - y); return a.filter((v, i) => i === 0 || v - a[i - 1] > 2); }
+function nodos(){
+  $$('.nd').forEach(n => n.remove());
+  const g = cred.getBoundingClientRect(), xs = [], ys = [];
+  $$('.cred .c').forEach(c => {
+    if (getComputedStyle(c).display === 'none') return;
+    const r = c.getBoundingClientRect();
+    xs.push(Math.round(r.left - g.left), Math.round(r.right - g.left - 1));
+    ys.push(Math.round(r.top - g.top), Math.round(r.bottom - g.top - 1));
+  });
+  unicos(xs).forEach(x => unicos(ys).forEach(y => {
+    const n = document.createElement('i'); n.className = 'nd'; n.style.left = x + 'px'; n.style.top = y + 'px'; cred.appendChild(n);
+  }));
+}
+nodos();
+if ('ResizeObserver' in window) new ResizeObserver(nodos).observe(cred); else addEventListener('resize', nodos);
+$$('.foto img').forEach(im => { if (!im.complete) im.addEventListener('load', nodos); });
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(nodos);
 
-</div>
-    </div>
-  </div>
+/* ===== POLVO (mismo del inicio) ===== */
+if (!reduce) {
+  const m = { x: innerWidth / 2, y: innerHeight / 2 };
+  addEventListener('pointermove', e => { m.x = e.clientX; m.y = e.clientY; });
+
+  const cv = $('#polvo'), cx = cv.getContext('2d');
+  let W, H, D;
+  const medir = () => { D = Math.min(devicePixelRatio || 1, 2); W = cv.width = innerWidth * D; H = cv.height = innerHeight * D; };
+  medir(); addEventListener('resize', medir);
+  const N = innerWidth <= 768 ? 36 : 80, P = [];
+  for (let i = 0; i < N; i++) {
+    const b = Math.random() < .12;
+    P.push({ x: Math.random(), y: Math.random(), r: b ? 6 + Math.random() * 8 : .6 + Math.random() * 1.8,
+             s: .008 + Math.random() * .03, f: Math.random() * 6.28, tw: .4 + Math.random() * 1.2,
+             b, ox: 0, oy: 0 });
+  }
+  const medios = $$('.foto');   /* zonas donde NO se dibuja polvo */
+  let last = performance.now();
+  function loop(now) {
+    const dt = Math.min((now - last) / 1000, .05), t = now / 1000; last = now;
+    cx.clearRect(0, 0, W, H);
+    for (const p of P) {
+      p.y -= p.s * dt;
+      if (p.y < -.05) { p.y = 1.05; p.x = Math.random(); }
+      let X = (p.x + Math.sin(t * .4 + p.f) * .012) * W + p.ox;
+      let Y = p.y * H + p.oy;
+      if (fino) {
+        const ddx = X - m.x * D, ddy = Y - m.y * D, d = Math.hypot(ddx, ddy), R = 140 * D;
+        if (d < R && d > 0) { const k = (1 - d / R) * 2.2; p.ox += ddx / d * k; p.oy += ddy / d * k; }
+      }
+      p.ox *= .96; p.oy *= .96;
+      const g = 3 * D;
+      X = Math.round(X / g) * g; Y = Math.round(Y / g) * g;
+      const tw = .5 + .5 * Math.sin(t * p.tw + p.f);
+      cx.globalAlpha = Math.ceil(tw * 4) / 4 * (p.b ? .9 : .6);
+      cx.fillStyle = 'rgb(255,255,255)';
+      if (p.b) { cx.fillRect(X - g, Y, g * 3, g); cx.fillRect(X, Y - g, g, g * 3); }
+      else { const z = p.r > 1.6 ? g * 2 : g; cx.fillRect(X, Y, z, z); }
+    }
+    for (const el of medios) { const b = el.getBoundingClientRect(); if (b.width) cx.clearRect(b.left * D, b.top * D, b.width * D, b.height * D); }
+    requestAnimationFrame(loop);
+  }
+  requestAnimationFrame(loop);
+}
+</script>
 
 </body>
 </html>
