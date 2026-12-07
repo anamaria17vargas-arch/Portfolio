@@ -344,8 +344,10 @@
 
     /* ===== CELULAR ===== */
     @media (max-width:768px){
-      #intro-mobile{ display:flex; }
       .marco{ width:100vw; height:100vh; }
+      /* el menú aparece más rápido en celular (los retrasos en escalera se reducen) */
+      .js .rv{ transition:opacity .6s steps(5); transition-delay:calc(var(--d,0s) * .3); }
+      .js .row.in .it{ animation: carga .6s steps(8) calc(var(--d,0s) * .3) backwards; }
       .menu6{ width:90vw; }
       .it{ width:100%; gap:10px; padding:0 10px; letter-spacing:1.5px; font-size:clamp(11px,1.8vh,12px); }
       .bar s{ width:.4em; }
@@ -356,9 +358,10 @@
       }
       #intro-mobile{
         position:fixed; inset:0;
-        display:flex; flex-direction:column; justify-content:center; align-items:center;
+        display:none; flex-direction:column; justify-content:center; align-items:center;
         text-align:center; z-index:40; transition:opacity .5s ease; gap:10px;
       }
+      #intro-mobile.on{ display:flex; background:#000; animation: portadaIn .5s steps(5); }   /* solo aparece al entrar desde el reel */
       #intro-mobile .polilla{ width:75vw; max-width:320px; max-height:none; }
       #pantalla-negra{
         position:absolute; inset:0; background:black;
@@ -520,6 +523,7 @@ const mmss = n => isFinite(n) ? String(Math.floor(n / 60)).padStart(2, '0') + ':
 function iniciarHome(){
   if (window.innerWidth <= 768) {                        /* intro de celular (rápida) */
     const intro = $('#intro-mobile'), negro = $('#pantalla-negra'), contenido = $('#contenido-principal');
+    intro.classList.add('on');
     setTimeout(() => {
       intro.style.opacity = '0';
       setTimeout(() => {
