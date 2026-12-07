@@ -105,37 +105,47 @@
     .cab a{ padding:3px 8px; margin-left:-8px; transition:background .2s steps(3), color .2s steps(3); }
     .cab a:hover{ background:#fff; color:#000; }
 
+    /* ===== ÁREA PRINCIPAL ===== */
     .scroll{
       position:relative; z-index:2; flex:1; min-height:0; overflow-y:auto; overflow-x:hidden;
-      padding:26px clamp(18px,4vw,52px) 34px; scroll-behavior:smooth;
+      padding:16px clamp(18px,4vw,52px) 18px;
       scrollbar-width:thin; scrollbar-color:rgba(255,255,255,.35) transparent;
     }
+    .pila{ width:100%; }
 
-    .sec-titulo{ font-size:clamp(18px,3vh,26px); letter-spacing:7px; line-height:1; margin:0 0 10px; font-weight:normal; text-shadow:0 0 8px rgba(255,255,255,.25); overflow-wrap:anywhere; }
+    .sec-titulo{ font-size:clamp(18px,3vh,26px); letter-spacing:7px; line-height:1; margin:0 0 8px; font-weight:normal; text-shadow:0 0 8px rgba(255,255,255,.25); overflow-wrap:anywhere; }
     .sec-titulo .pr{ color:rgba(255,255,255,.5); }
-    .sec-sub{ font-size:12px; letter-spacing:1px; color:rgba(255,255,255,.55); margin:0 0 14px; }
+    .sec-sub{ font-size:12px; letter-spacing:1px; color:rgba(255,255,255,.55); margin:0; }
 
-    /* ===== CRÉDITOS: rejilla de 2 columnas con nodos en las intersecciones (referencia) ===== */
+    /* ===== CRÉDITOS: rejilla de 3 columnas con nodos en las intersecciones (compacta) ===== */
     .cred{
-      position:relative; display:grid; grid-template-columns:1fr 1fr; max-width:900px; margin:34px auto 20px;
+      position:relative; display:grid; grid-template-columns:minmax(150px,.72fr) 1fr 1fr; max-width:980px; margin:20px auto 8px;
       border-top:1px solid var(--linea); border-left:1px solid var(--linea);
     }
     .c{
-      min-width:0; padding:10px 12px; border-right:1px solid var(--linea); border-bottom:1px solid var(--linea);
-      font-size:13px; line-height:1.45; letter-spacing:1px; text-transform:uppercase;
+      min-width:0; padding:8px 11px; border-right:1px solid var(--linea); border-bottom:1px solid var(--linea);
+      font-size:11px; line-height:1.4; letter-spacing:1px; text-transform:uppercase;
       transition:background .2s steps(3), opacity 1s steps(5);
     }
     .c:not(.vacia):hover{ background:rgba(255,255,255,.045); }
     .c.der{ text-align:right; }
-    .c .k{ display:block; margin-bottom:4px; font-size:10px; letter-spacing:3px; color:rgba(255,255,255,.5); }
+    .c .k{ display:block; margin-bottom:3px; font-size:9px; letter-spacing:2.5px; color:rgba(255,255,255,.5); }
     .c b{ display:block; font-weight:normal; }
-    .c p{ margin:0; font-size:12px; line-height:1.75; letter-spacing:.5px; text-transform:none; color:rgba(255,255,255,.82); text-align:justify; text-justify:inter-word; hyphens:auto; -webkit-hyphens:auto; }
-    .c.foto-c{ padding:6px; }
+    .c p{ margin:0; font-size:11px; line-height:1.55; letter-spacing:.4px; text-transform:none; color:rgba(255,255,255,.82); text-align:justify; text-justify:inter-word; hyphens:auto; -webkit-hyphens:auto; }
 
-    /* retrato: blanco y negro con grano; con el cursor recupera el color */
-    .foto{ position:relative; overflow:hidden; aspect-ratio:4/3; background:#050505; }
-    .foto img{ display:block; width:100%; height:100%; object-fit:cover; object-position:50% 30%; filter:grayscale(1) contrast(1.5) brightness(1.05); transition:filter .3s steps(4); }
-    .foto:hover img{ filter:none; }
+    /* retrato: ocupa 2 filas de la primera columna */
+    .c.foto-c{ grid-column:1; grid-row:2 / span 2; padding:6px; display:flex; }
+
+    /* ===== RETRATO CON EFECTO PUZZLE: piezas que se desplazan y se intercambian ===== */
+    .foto{ position:relative; flex:1; min-height:170px; overflow:hidden; background:#050505; }
+    .foto img, .foto canvas{
+      position:absolute; inset:0; width:100%; height:100%; display:block;
+      filter:grayscale(1) contrast(1.5) brightness(1.05); transition:filter .3s steps(4);
+    }
+    .foto img{ object-fit:cover; object-position:50% 30%; }
+    .foto canvas{ opacity:0; }
+    .foto canvas.on{ opacity:1; }
+    .foto:hover img, .foto:hover canvas{ filter:none; }
     .foto::after{
       content:""; position:absolute; inset:0; pointer-events:none; opacity:.4; mix-blend-mode:overlay;
       background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='140' height='140'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='1.1' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
@@ -147,17 +157,26 @@
     @keyframes nodoIn{ from{ opacity:0; } }
 
     /* ===== PIE: NAVEGACIÓN ENTRE SECCIONES ===== */
-    .pie{ margin-top:30px; padding-top:22px; border-top:1px dotted rgba(255,255,255,.55); }
+    .pie{ margin-top:16px; padding-top:14px; border-top:1px dotted rgba(255,255,255,.55); }
     .pie-nav{ display:flex; flex-wrap:wrap; gap:8px 10px; font-size:11px; letter-spacing:2px; text-transform:uppercase; }
     .pie-nav a{ padding:5px 10px; border:1px dotted rgba(255,255,255,.35); color:rgba(255,255,255,.7); transition:background .2s steps(3), color .2s steps(3); }
     .pie-nav a:hover{ background:#fff; color:#000; }
     .pie-nav a.act{ color:#fff; border-color:#fff; }
 
-    /* ===== CELULAR: una sola columna ===== */
+    /* ===== ESCRITORIO: todo cabe en el marco, sin desplazamiento (el script reduce la escala si hace falta) ===== */
+    @media (min-width:701px){
+      .scroll{ display:flex; flex-direction:column; justify-content:center; overflow:hidden; }
+      .pila{ flex:none; }
+    }
+
+    /* ===== CELULAR: una sola columna (aquí sí se desplaza) ===== */
     @media (max-width:700px){
+      .scroll{ padding:22px 18px 28px; }
       .cred{ grid-template-columns:1fr; }
       .c.vacia{ display:none; }
       .c.der{ text-align:left; }
+      .c.foto-c{ grid-column:auto; grid-row:auto; order:-1; }
+      .foto{ min-height:260px; }
       .cab{ font-size:10px; letter-spacing:2px; }
       .sec-titulo{ letter-spacing:4px; }
     }
@@ -186,54 +205,49 @@
       </header>
 
       <main class="scroll" id="scroll">
+        <div class="pila" id="pila">
 
-        <h1 class="sec-titulo rv" style="--d:.5s"><span class="pr">&gt;</span> QUIÉN SOY???????<span class="cur">_</span></h1>
-        <p class="sec-sub rv" style="--d:.8s">PERFIL EN EL ARCHIVO</p>
+          <h1 class="sec-titulo rv" style="--d:.5s"><span class="pr">&gt;</span> QUIÉN SOY???????<span class="cur">_</span></h1>
+          <p class="sec-sub rv" style="--d:.8s">PERFIL EN EL ARCHIVO</p>
 
-        <!-- créditos: cada fila son dos celdas (izquierda | derecha); .vacia = celda sin contenido -->
-        <section class="cred" id="cred">
+          <!-- créditos: 3 columnas · el retrato ocupa 2 filas de la primera · .vacia = celda sin contenido -->
+          <section class="cred" id="cred">
 
-          <div class="c vacia rv"></div>
-          <div class="c rv"><span class="k">Porcel.anita</span><b>Ana María Vargas</b></div>
+            <div class="c vacia rv"></div>
+            <div class="c der rv"><span class="k">Animadora &amp; Artista visual</span><b>enfocada en la creación de mundos,</b><b>imágenes y narrativas audiovisuales</b></div>
+            <div class="c rv"><span class="k">Porcel.anita</span><b>Ana María Vargas</b></div>
 
-          <div class="c der rv"><span class="k">Animadora & Artista visual</span><b>enfocada en la creación de mundos,</b><b>imágenes y narrativas audiovisuales</b></div>
-          <div class="c vacia rv"></div>
+            <div class="c foto-c rv"><div class="foto"><img src="img/yo.png" alt="Retrato de Ana María"></div></div>
+            <div class="c rv"><span class="k">Áreas de Trabajo</span><b>2D Animator</b><b>Visual Development Artist</b><b>Storyboard Artist</b><b>Mixed Media Animator</b><b>New Media Artist</b></div>
+            <div class="c rv"><span class="k">Perfil</span>
+              <p>Artista visual y animadora. Mi nombre es Ana María, aunque mis amigos me llaman Anni, y desde que tengo memoria me encanta crear.</p>
+            </div>
 
-          <div class="c foto-c rv"><div class="foto"><img src="img/yo.png" alt="Retrato de Ana María"></div></div>
-          <div class="c rv"><span class="k">Áreas de Trabajo</span><b>2D Animator</b><b>Visual Development Artist</b><b>Storyboard Artist</b><b>Mixed Media Animator</b><b>New Media Artist</b></div>
+            <div class="c rv"><span class="k">Materiales</span>
+              <p>Siempre me gustó experimentar con nuevos materiales. Me fascinaba ver cómo el aceite burbujeaba
+              entre las acuarelas y las tintas se deslizaban con el soplo de un pitillo. Esa curiosidad sigue presente en mi trabajo: exploro texturas, mezclo
+              técnicas y busco posibilidades expresivas tanto en los materiales físicos como en los entornos digitales.</p>
+            </div>
+            <div class="c rv"><span class="k">Práctica</span>
+              <p>Trabajo con animación 2D y 3D, desarrollo visual, storyboard, animación híbrida e instalaciones audiovisuales e interactivas. Me interesa entender la imagen como un cuerpo
+              en constante transformación: uno que puede deformarse, fallar, mezclarse con otros medios y reescribirse a través de la interacción.</p>
+            </div>
 
-          <div class="c vacia rv"></div>
-          <div class="c rv"><span class="k">Perfil</span>
-            <p>Artista visual y animadora. Mi nombre es Ana María, aunque mis amigos me llaman Anni, y desde que tengo memoria me encanta crear.</p>
-          </div>
+          </section>
 
-          <div class="c rv"><span class="k">Materiales</span>
-            <p>Siempre me gustó experimentar con nuevos materiales. Me fascinaba ver cómo el aceite burbujeaba
-            entre las acuarelas y las tintas se deslizaban con el soplo de un pitillo. Esa curiosidad sigue presente en mi trabajo: exploro texturas, mezclo 
-            técnicas y busco posibilidades expresivas tanto en los materiales físicos como en los entornos digitales.</p>
-          </div>
-          <div class="c vacia rv"></div>
+          <footer class="pie rv" style="--d:2s">
+            <nav class="pie-nav">
+              <a href="index.html">◄ INICIO</a>
+              <a href="animacion_2d.html">01 ANIMACIÓN 2D</a>
+              <a href="visual_development.html">02 VISUAL DEVELOPMENT</a>
+              <a href="storyboard.html">03 STORYBOARD</a>
+              <a href="animacion_hibrida.html">04 ANIMACIÓN HÍBRIDA</a>
+              <a href="interactive.html">05 INTERACTIVE</a>
+              <a class="act" href="sobre_mi.html">► 06 QUIÉN SOY???????</a>
+            </nav>
+          </footer>
 
-          <div class="c vacia rv"></div>
-          <div class="c rv"><span class="k">Práctica</span>
-            <p>Trabajo con animación 2D y 3D, desarrollo visual, storyboard, animación híbrida e instalaciones audiovisuales e interactivas. Me interesa entender la imagen como un cuerpo 
-            en constante transformación: uno que puede deformarse, fallar, mezclarse con otros medios y reescribirse a través de la interacción.</p>
-          </div>
-
-        </section>
-
-        <footer class="pie rv" style="--d:2s">
-          <nav class="pie-nav">
-            <a href="index.html">◄ INICIO</a>
-            <a href="animacion_2d.html">01 ANIMACIÓN 2D</a>
-            <a href="visual_development.html">02 VISUAL DEVELOPMENT</a>
-            <a href="storyboard.html">03 STORYBOARD</a>
-            <a href="animacion_hibrida.html">04 ANIMACIÓN HÍBRIDA</a>
-            <a href="interactive.html">05 INTERACTIVE</a>
-            <a class="act" href="sobre_mi.html">► 06 QUIÉN SOY???????</a>
-          </nav>
-        </footer>
-
+        </div>
       </main>
     </div>
   </div>
@@ -248,20 +262,35 @@ const fino = matchMedia('(hover:hover) and (pointer:fine)').matches;
 $$('.c').forEach((c, i) => c.style.setProperty('--d', (1 + i * .12).toFixed(2) + 's'));
 requestAnimationFrame(() => requestAnimationFrame(() => $$('.rv').forEach(e => e.classList.add('in'))));
 
-/* tecla M: alterna los márgenes (igual que en el inicio) */
-addEventListener('keydown', e => { if (e.key === 'm' || e.key === 'M') document.body.classList.toggle('con-marco'); });
+/* ===== AJUSTE: en escritorio todo cabe dentro del marco; si no cabe, se reduce la escala (nunca hay scroll) ===== */
+const escritorio = matchMedia('(min-width:701px)');
+function ajustar(){
+  const sc = $('#scroll'), p = $('#pila');
+  p.style.transform = 'none';
+  if (!escritorio.matches) return;
+  const cs = getComputedStyle(sc);
+  const disp = sc.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
+  const s = Math.min(1, disp / p.offsetHeight);
+  if (s < 1) p.style.transform = 'scale(' + s.toFixed(3) + ')';
+}
+addEventListener('resize', ajustar);
+addEventListener('load', ajustar);
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(ajustar);
+ajustar();
 
-/* ===== NODOS CUADRADOS en cada intersección de la rejilla ===== */
+/* tecla M: alterna los márgenes (igual que en el inicio) */
+addEventListener('keydown', e => { if (e.key === 'm' || e.key === 'M') { document.body.classList.toggle('con-marco'); setTimeout(ajustar, 0); } });
+
+/* ===== NODOS CUADRADOS en cada intersección de la rejilla (con medidas de layout, no afectadas por la escala) ===== */
 const cred = $('#cred');
 function unicos(a){ a.sort((x, y) => x - y); return a.filter((v, i) => i === 0 || v - a[i - 1] > 2); }
 function nodos(){
   $$('.nd').forEach(n => n.remove());
-  const g = cred.getBoundingClientRect(), xs = [], ys = [];
+  const xs = [], ys = [];
   $$('.cred .c').forEach(c => {
     if (getComputedStyle(c).display === 'none') return;
-    const r = c.getBoundingClientRect();
-    xs.push(Math.round(r.left - g.left), Math.round(r.right - g.left - 1));
-    ys.push(Math.round(r.top - g.top), Math.round(r.bottom - g.top - 1));
+    xs.push(c.offsetLeft, c.offsetLeft + c.offsetWidth - 1);
+    ys.push(c.offsetTop, c.offsetTop + c.offsetHeight - 1);
   });
   unicos(xs).forEach(x => unicos(ys).forEach(y => {
     const n = document.createElement('i'); n.className = 'nd'; n.style.left = x + 'px'; n.style.top = y + 'px'; cred.appendChild(n);
@@ -269,8 +298,74 @@ function nodos(){
 }
 nodos();
 if ('ResizeObserver' in window) new ResizeObserver(nodos).observe(cred); else addEventListener('resize', nodos);
-$$('.foto img').forEach(im => { if (!im.complete) im.addEventListener('load', nodos); });
 if (document.fonts && document.fonts.ready) document.fonts.ready.then(nodos);
+
+/* ===== RETRATO PUZZLE: piezas de la foto que se desplazan o se intercambian y vuelven a su lugar ===== */
+(function(){
+  const foto = $('.foto'); if (!foto || reduce) return;
+  const img = foto.querySelector('img');
+  const cv = document.createElement('canvas'); foto.appendChild(cv);
+  const ctx = cv.getContext('2d'), base = document.createElement('canvas'), bx = base.getContext('2d');
+  let W = 1, H = 1, cols = 2, rows = 2, tw = 1, th = 1, fx = [], listo = false, hover = false;
+  const R = (a, b) => a + Math.random() * (b - a), I = (a, b) => Math.floor(R(a, b + 1)), cl = (v, a, b) => Math.max(a, Math.min(b, v));
+
+  function cubrir(){                                   /* la foto recortada igual que object-fit:cover (50% 30%) */
+    const ir = img.naturalWidth / img.naturalHeight, cr = W / H;
+    let sw, sh, sx, sy;
+    if (ir > cr) { sh = img.naturalHeight; sw = sh * cr; sx = (img.naturalWidth - sw) * .5; sy = 0; }
+    else { sw = img.naturalWidth; sh = sw / cr; sx = 0; sy = (img.naturalHeight - sh) * .3; }
+    bx.clearRect(0, 0, W, H); bx.drawImage(img, sx, sy, sw, sh, 0, 0, W, H);
+  }
+  function medir(){
+    const D = Math.min(devicePixelRatio || 1, 2);
+    W = Math.max(2, Math.round(foto.clientWidth * D)); H = Math.max(2, Math.round(foto.clientHeight * D));
+    cv.width = base.width = W; cv.height = base.height = H;
+    const T = 54 * D; cols = Math.max(2, Math.round(W / T)); rows = Math.max(2, Math.round(H / T));
+    tw = W / cols; th = H / rows; fx = [];
+    cubrir(); pintar();
+  }
+  function pintar(){
+    ctx.drawImage(base, 0, 0);
+    for (const f of fx) {
+      if (f.t === 's') {                               /* intercambio de dos piezas */
+        ctx.drawImage(base, f.x2, f.y2, f.w, f.h, f.x, f.y, f.w, f.h);
+        ctx.drawImage(base, f.x, f.y, f.w, f.h, f.x2, f.y2, f.w, f.h);
+      } else {                                         /* pieza desplazada */
+        const sx = cl(f.x + f.dx, 0, W - f.w), sy = cl(f.y + f.dy, 0, H - f.h);
+        ctx.drawImage(base, sx, sy, f.w, f.h, f.x, f.y, f.w, f.h);
+      }
+    }
+  }
+  function nuevo(now){
+    const wT = I(1, Math.min(3, cols - 1)), hT = I(1, Math.min(2, rows - 1));
+    const c = I(0, cols - wT), r = I(0, rows - hT);
+    const o = { x: Math.round(c * tw), y: Math.round(r * th), w: Math.round(wT * tw), h: Math.round(hT * th), fin: now + R(450, 2000) };
+    if (Math.random() < .4) {
+      let c2, r2, n = 0;
+      do { c2 = I(0, cols - wT); r2 = I(0, rows - hT); n++; } while (n < 8 && c2 === c && r2 === r);
+      o.t = 's'; o.x2 = Math.round(c2 * tw); o.y2 = Math.round(r2 * th);
+    } else {
+      o.t = 'd'; o.dx = (Math.random() < .5 ? -1 : 1) * I(1, 3) * tw; o.dy = Math.random() < .35 ? (Math.random() < .5 ? -1 : 1) * th : 0;
+    }
+    return o;
+  }
+  function tick(){
+    const now = performance.now();
+    fx = fx.filter(f => f.fin > now);
+    const intentos = hover ? 3 : 1;
+    for (let i = 0; i < intentos; i++) if (fx.length < 9 && Math.random() < (hover ? .9 : .6)) fx.push(nuevo(now));
+    pintar();
+  }
+  function iniciar(){
+    if (!img.naturalWidth) return;
+    medir(); cv.classList.add('on'); listo = true;
+    setInterval(() => { if (!document.hidden) tick(); }, 130);   /* a saltos, como el resto de la página */
+  }
+  img.complete ? iniciar() : img.addEventListener('load', iniciar);
+  if ('ResizeObserver' in window) new ResizeObserver(() => { if (listo) medir(); }).observe(foto);
+  foto.addEventListener('mouseenter', () => hover = true);
+  foto.addEventListener('mouseleave', () => hover = false);
+})();
 
 /* ===== POLVO (mismo del inicio) ===== */
 if (!reduce) {
