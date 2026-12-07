@@ -105,49 +105,52 @@
     .cab a{ padding:3px 8px; margin-left:-8px; transition:background .2s steps(3), color .2s steps(3); }
     .cab a:hover{ background:#fff; color:#000; }
 
-    /* ===== ÁREA PRINCIPAL ===== */
+    /* ===== ÁREA PRINCIPAL: título arriba · tabla al centro · menú abajo (con aire entre los tres) ===== */
     .scroll{
       position:relative; z-index:2; flex:1; min-height:0; overflow-y:auto; overflow-x:hidden;
-      padding:16px clamp(18px,4vw,52px) 18px;
+      padding:28px clamp(18px,4vw,52px) 24px;
       scrollbar-width:thin; scrollbar-color:rgba(255,255,255,.35) transparent;
     }
     .pila{ width:100%; }
+    .centro{ padding:30px 0; }
 
     .sec-titulo{ font-size:clamp(18px,3vh,26px); letter-spacing:7px; line-height:1; margin:0 0 8px; font-weight:normal; text-shadow:0 0 8px rgba(255,255,255,.25); overflow-wrap:anywhere; }
     .sec-titulo .pr{ color:rgba(255,255,255,.5); }
     .sec-sub{ font-size:12px; letter-spacing:1px; color:rgba(255,255,255,.55); margin:0; }
 
-    /* ===== CRÉDITOS: rejilla de 3 columnas con nodos en las intersecciones (compacta) ===== */
+    /* ===== CRÉDITOS: tabla de 2 columnas con nodos cuadrados en las intersecciones (como la referencia) ===== */
     .cred{
-      position:relative; display:grid; grid-template-columns:minmax(150px,.72fr) 1fr 1fr; max-width:980px; margin:20px auto 8px;
+      position:relative; display:grid; grid-template-columns:1fr 1fr; width:min(100%,800px); margin:0 auto;
       border-top:1px solid var(--linea); border-left:1px solid var(--linea);
     }
     .c{
-      min-width:0; padding:8px 11px; border-right:1px solid var(--linea); border-bottom:1px solid var(--linea);
-      font-size:11px; line-height:1.4; letter-spacing:1px; text-transform:uppercase;
+      min-width:0; padding:8px 10px; border-right:1px solid var(--linea); border-bottom:1px solid var(--linea);
+      font-size:12px; font-weight:700; line-height:1.45; letter-spacing:1px; text-transform:uppercase;
       transition:background .2s steps(3), opacity 1s steps(5);
     }
     .c:not(.vacia):hover{ background:rgba(255,255,255,.045); }
-    .c.der{ text-align:right; }
-    .c .k{ display:block; margin-bottom:3px; font-size:9px; letter-spacing:2.5px; color:rgba(255,255,255,.5); }
-    .c b{ display:block; font-weight:normal; }
-    .c p{ margin:0; font-size:11px; line-height:1.55; letter-spacing:.4px; text-transform:none; color:rgba(255,255,255,.82); text-align:justify; text-justify:inter-word; hyphens:auto; -webkit-hyphens:auto; }
+    .c.der{ text-align:right; }                      /* columna izquierda: el texto se pega a la línea central */
+    .c .k{ display:block; font-size:12px; letter-spacing:1.5px; color:rgba(255,255,255,.62); }
+    .c b{ display:block; font-weight:700; }
+    .c p{ margin:5px 0 0; font-size:11px; font-weight:400; line-height:1.6; letter-spacing:.4px; text-transform:none; color:rgba(255,255,255,.85); text-align:justify; text-justify:inter-word; hyphens:auto; -webkit-hyphens:auto; }
+    .c.der p{ text-align-last:right; }
+    .c .k + p, .c .k + b{ margin-top:5px; }
 
-    /* retrato: ocupa 2 filas de la primera columna */
-    .c.foto-c{ grid-column:1; grid-row:2 / span 2; padding:6px; display:flex; }
+    /* retrato: ocupa la celda izquierda de su fila, hasta la altura de la lista */
+    .c.foto-c{ padding:5px; display:flex; }
 
     /* ===== RETRATO CON EFECTO PUZZLE: piezas que se desplazan y se intercambian ===== */
-    .foto{ position:relative; flex:1; min-height:170px; overflow:hidden; background:#050505; }
+    .foto{ position:relative; flex:1; min-height:150px; overflow:hidden; background:#050505; }
     .foto img, .foto canvas{
       position:absolute; inset:0; width:100%; height:100%; display:block;
-      filter:grayscale(1) contrast(1.5) brightness(1.05); transition:filter .3s steps(4);
+      filter:grayscale(1) contrast(1.75) brightness(1.05); transition:filter .3s steps(4);
     }
     .foto img{ object-fit:cover; object-position:50% 30%; }
     .foto canvas{ opacity:0; }
     .foto canvas.on{ opacity:1; }
     .foto:hover img, .foto:hover canvas{ filter:none; }
     .foto::after{
-      content:""; position:absolute; inset:0; pointer-events:none; opacity:.4; mix-blend-mode:overlay;
+      content:""; position:absolute; inset:0; pointer-events:none; opacity:.55; mix-blend-mode:overlay;
       background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='140' height='140'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='1.1' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
     }
     .foto[data-err]::before{ content:attr(data-err); position:absolute; inset:0; z-index:3; display:flex; align-items:center; justify-content:center; text-align:center; white-space:pre-line; word-break:break-all; padding:10px; font-size:10px; line-height:1.7; letter-spacing:2px; color:rgba(255,255,255,.85); background:rgba(0,0,0,.9); }
@@ -157,7 +160,7 @@
     @keyframes nodoIn{ from{ opacity:0; } }
 
     /* ===== PIE: NAVEGACIÓN ENTRE SECCIONES ===== */
-    .pie{ margin-top:16px; padding-top:14px; border-top:1px dotted rgba(255,255,255,.55); }
+    .pie{ padding-top:16px; border-top:1px dotted rgba(255,255,255,.55); }
     .pie-nav{ display:flex; flex-wrap:wrap; gap:8px 10px; font-size:11px; letter-spacing:2px; text-transform:uppercase; }
     .pie-nav a{ padding:5px 10px; border:1px dotted rgba(255,255,255,.35); color:rgba(255,255,255,.7); transition:background .2s steps(3), color .2s steps(3); }
     .pie-nav a:hover{ background:#fff; color:#000; }
@@ -165,8 +168,10 @@
 
     /* ===== ESCRITORIO: todo cabe en el marco, sin desplazamiento (el script reduce la escala si hace falta) ===== */
     @media (min-width:701px){
-      .scroll{ display:flex; flex-direction:column; justify-content:center; overflow:hidden; }
-      .pila{ flex:none; }
+      .scroll{ display:flex; flex-direction:column; overflow:hidden; }
+      .pila{ flex:1; min-height:0; display:flex; flex-direction:column; transform-origin:top center; }
+      .arriba, .pie{ flex:none; }
+      .centro{ flex:1; min-height:0; display:flex; align-items:center; justify-content:center; }
     }
 
     /* ===== CELULAR: una sola columna (aquí sí se desplaza) ===== */
@@ -175,8 +180,9 @@
       .cred{ grid-template-columns:1fr; }
       .c.vacia{ display:none; }
       .c.der{ text-align:left; }
-      .c.foto-c{ grid-column:auto; grid-row:auto; order:-1; }
-      .foto{ min-height:260px; }
+      .c.der p{ text-align-last:left; }
+      .foto{ min-height:240px; }
+      .centro{ padding:22px 0; }
       .cab{ font-size:10px; letter-spacing:2px; }
       .sec-titulo{ letter-spacing:4px; }
     }
@@ -207,33 +213,41 @@
       <main class="scroll" id="scroll">
         <div class="pila" id="pila">
 
-          <h1 class="sec-titulo rv" style="--d:.5s"><span class="pr">&gt;</span> QUIÉN SOY???????<span class="cur">_</span></h1>
-          <p class="sec-sub rv" style="--d:.8s">PERFIL EN EL ARCHIVO</p>
+          <div class="arriba">
+            <h1 class="sec-titulo rv" style="--d:.5s"><span class="pr">&gt;</span> QUIÉN SOY???????<span class="cur">_</span></h1>
+            <p class="sec-sub rv" style="--d:.8s">PERFIL EN EL ARCHIVO</p>
+          </div>
 
-          <!-- créditos: 3 columnas · el retrato ocupa 2 filas de la primera · .vacia = celda sin contenido -->
-          <section class="cred" id="cred">
+          <!-- tabla: 2 columnas · .der = texto pegado a la línea central · .vacia = celda sin contenido -->
+          <div class="centro">
+            <section class="cred" id="cred">
 
-            <div class="c vacia rv"></div>
-            <div class="c der rv"><span class="k">Animadora &amp; Artista visual</span><b>enfocada en la creación de mundos,</b><b>imágenes y narrativas audiovisuales</b></div>
-            <div class="c rv"><span class="k">Porcel.anita</span><b>Ana María Vargas</b></div>
+              <div class="c vacia rv"></div>
+              <div class="c rv"><span class="k">Porcel.anita</span><b>Ana María Vargas</b></div>
 
-            <div class="c foto-c rv"><div class="foto"><img src="img/yo.png" alt="Retrato de Ana María"></div></div>
-            <div class="c rv"><span class="k">Áreas de Trabajo</span><b>2D Animator</b><b>Visual Development Artist</b><b>Storyboard Artist</b><b>Mixed Media Animator</b><b>New Media Artist</b></div>
-            <div class="c rv"><span class="k">Perfil</span>
-              <p>Artista visual y animadora. Mi nombre es Ana María, aunque mis amigos me llaman Anni, y desde que tengo memoria me encanta crear.</p>
-            </div>
+              <div class="c der rv"><span class="k">Animadora &amp; Artista visual</span><b>enfocada en la creación de mundos,</b><b>imágenes y narrativas audiovisuales</b></div>
+              <div class="c vacia rv"></div>
 
-            <div class="c rv"><span class="k">Materiales</span>
-              <p>Siempre me gustó experimentar con nuevos materiales. Me fascinaba ver cómo el aceite burbujeaba
-              entre las acuarelas y las tintas se deslizaban con el soplo de un pitillo. Esa curiosidad sigue presente en mi trabajo: exploro texturas, mezclo
-              técnicas y busco posibilidades expresivas tanto en los materiales físicos como en los entornos digitales.</p>
-            </div>
-            <div class="c rv"><span class="k">Práctica</span>
-              <p>Trabajo con animación 2D y 3D, desarrollo visual, storyboard, animación híbrida e instalaciones audiovisuales e interactivas. Me interesa entender la imagen como un cuerpo
-              en constante transformación: uno que puede deformarse, fallar, mezclarse con otros medios y reescribirse a través de la interacción.</p>
-            </div>
+              <div class="c foto-c rv"><div class="foto"><img src="img/quien_soy.JPG" alt="Retrato de Ana María"></div></div>
+              <div class="c rv"><span class="k">Áreas de Trabajo</span><b>2D Animator</b><b>Visual Development Artist</b><b>Storyboard Artist</b><b>Mixed Media Animator</b><b>New Media Artist</b></div>
 
-          </section>
+              <div class="c der rv"><span class="k">Perfil</span>
+                <p>Artista visual y animadora. Mi nombre es Ana María, aunque mis amigos me llaman Anni, y desde que tengo memoria me encanta crear.</p>
+              </div>
+              <div class="c rv"><span class="k">Materiales</span>
+                <p>Siempre me gustó experimentar con nuevos materiales. Me fascinaba ver cómo el aceite burbujeaba
+                entre las acuarelas y las tintas se deslizaban con el soplo de un pitillo. Esa curiosidad sigue presente en mi trabajo: exploro texturas, mezclo
+                técnicas y busco posibilidades expresivas tanto en los materiales físicos como en los entornos digitales.</p>
+              </div>
+
+              <div class="c vacia rv"></div>
+              <div class="c rv"><span class="k">Práctica</span>
+                <p>Trabajo con animación 2D y 3D, desarrollo visual, storyboard, animación híbrida e instalaciones audiovisuales e interactivas. Me interesa entender la imagen como un cuerpo
+                en constante transformación: uno que puede deformarse, fallar, mezclarse con otros medios y reescribirse a través de la interacción.</p>
+              </div>
+
+            </section>
+          </div>
 
           <footer class="pie rv" style="--d:2s">
             <nav class="pie-nav">
@@ -266,12 +280,16 @@ requestAnimationFrame(() => requestAnimationFrame(() => $$('.rv').forEach(e => e
 const escritorio = matchMedia('(min-width:701px)');
 function ajustar(){
   const sc = $('#scroll'), p = $('#pila');
-  p.style.transform = 'none';
+  p.style.transform = 'none'; p.style.height = ''; p.style.flex = '';
   if (!escritorio.matches) return;
-  const cs = getComputedStyle(sc);
-  const disp = sc.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
-  const s = Math.min(1, disp / p.offsetHeight);
-  if (s < 1) p.style.transform = 'scale(' + s.toFixed(3) + ')';
+  const cs = getComputedStyle(sc), disp = sc.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
+  const centro = $('.centro'), pc = getComputedStyle(centro);
+  /* alto que necesita todo: título + tabla (con su aire) + menú */
+  const need = $('.arriba').offsetHeight + $('#cred').offsetHeight + parseFloat(pc.paddingTop) + parseFloat(pc.paddingBottom) + $('.pie').offsetHeight;
+  if (need > disp) {
+    const k = disp / need;
+    p.style.flex = 'none'; p.style.height = need + 'px'; p.style.transform = 'scale(' + k.toFixed(3) + ')';
+  }
 }
 addEventListener('resize', ajustar);
 addEventListener('load', ajustar);
