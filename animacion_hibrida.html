@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>ANIMACIÓN HÍBRIDA — ARCHIVO</title>
 
-  <!-- Diagnóstico: si una imagen no carga, la propia página dice por qué -->
+  <!-- Diagnóstico: si un archivo no carga, la propia página dice por qué -->
   <script>
     addEventListener('error', function (e) {
       var t = e.target;
@@ -129,7 +129,7 @@
     .indice a{ border:1px dotted rgba(255,255,255,.6); padding:5px 10px; transition:background .2s steps(3), color .2s steps(3), box-shadow .2s steps(3); }
     .indice a:hover{ background:#fff; color:#000; box-shadow:4px 4px 0 rgba(255,255,255,.35); }
 
-    /* ===== PROYECTO (misma diagramación; la pieza final es una pila de láminas) ===== */
+    /* ===== PROYECTO ===== */
     .proy{
       position:relative; margin-top:30px; padding:28px 0 34px; border-top:1px dotted rgba(255,255,255,.55);
       display:grid; column-gap:30px; row-gap:18px; align-items:start;
@@ -142,14 +142,14 @@
     .desc{ grid-area:desc; position:relative; z-index:2; }
     .final{ grid-area:final; position:relative; z-index:2; min-width:0; }
     .proc{ grid-area:proc; position:relative; z-index:2; min-width:0; }
-    .proy.sin-proc{ grid-template-areas:"nom desc final"; }
+    .proy.sin-proc{ grid-template-areas:"nom desc final"; }      /* sin sección de proceso */
+    .proy.sin-final{ grid-template-areas:"nom desc proc"; }      /* en producción: sin pieza final */
 
     .num{ font-size:11px; letter-spacing:3px; color:rgba(255,255,255,.5); margin:0 0 8px; }
     .nom h2{ font-weight:normal; font-size:clamp(18px,2.9vh,24px); letter-spacing:5px; line-height:1.15; margin:0 0 30px; text-transform:uppercase; word-break:break-word; }
     .anio{ font-size:12px; letter-spacing:3px; color:rgba(255,255,255,.75); margin:0; }
+    .estado{ font-size:11px; letter-spacing:3px; color:rgba(255,255,255,.55); margin:10px 0 0; }
 
-    .etq{ margin:14px 0 0; }
-    .etq span{ display:inline-block; border:1px dotted rgba(255,255,255,.5); padding:3px 7px; margin:0 6px 6px 0; font-size:10px; letter-spacing:2px; color:rgba(255,255,255,.75); text-transform:uppercase; }
     .lbl{ font-size:10px; letter-spacing:3px; text-transform:uppercase; color:rgba(255,255,255,.5); margin:0 0 9px; }
     .lbl::before{ content:"// "; }
     .lbl em{ font-style:normal; opacity:.6; letter-spacing:2px; }
@@ -162,34 +162,72 @@
     .ficha dd a{ border-bottom:1px dotted rgba(255,255,255,.7); padding:0 2px; transition:background .2s steps(3), color .2s steps(3); }
     .ficha dd a:hover{ background:#fff; color:#000; }
 
-    /* ===== PILA DE LÁMINAS: todas ocupan el mismo espacio, una bajo la otra ===== */
-    .pila{ display:flex; flex-direction:column; gap:14px; }
-    .pila.lado{ flex-direction:row; }                 /* opcional: añade la clase "lado" para ponerlas una junto a la otra */
-    .pila.lado .pantalla{ flex:1; min-width:0; }
+    /* cita con línea vertical (canción, colaboración, fragmento…) */
+    .cita{ margin:22px 0 0; padding:2px 0 2px 14px; border-left:1px solid #fff; font-size:11px; line-height:1.7; letter-spacing:1px; }
+    .cita em{ display:block; margin-bottom:9px; color:rgba(255,255,255,.85); }
+    .cita span{ display:block; color:rgba(255,255,255,.8); }
 
-    .par{ display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-top:14px; }
-    .par .pantalla{ min-width:0; }
-
-    /* cada pieza (si falta el archivo se ve SIN SEÑAL o el aviso de qué ruta falla) */
-    .pantalla{ position:relative; aspect-ratio:var(--ar,16/9); border:1px dotted rgba(255,255,255,.6); background:#050505; overflow:hidden; }
+    /* ===== PIEZA: la caja punteada se adapta al formato real del video o la imagen (JS escribe --ar) ===== */
+    .pantalla{ position:relative; aspect-ratio:var(--ar,1.7778); max-width:calc(var(--ar,1.7778) * 74vh); border:1px dotted rgba(255,255,255,.6); background:#050505; overflow:hidden; }
     .pantalla::before{ content:"[ SIN SEÑAL ]"; position:absolute; inset:0; display:flex; align-items:center; justify-content:center; text-align:center; white-space:pre-line; font-size:11px; line-height:1.7; letter-spacing:3px; color:rgba(255,255,255,.35); }
     .pantalla[data-err]::after{ content:attr(data-err); position:absolute; inset:0; z-index:3; display:flex; align-items:center; justify-content:center; text-align:center; white-space:pre-line; word-break:break-all; padding:12px; font-size:11px; line-height:1.7; letter-spacing:2px; color:rgba(255,255,255,.85); background:rgba(0,0,0,.9); pointer-events:none; }
     .pantalla video{ position:absolute; inset:0; width:100%; height:100%; object-fit:contain; background:transparent; }
     .pantalla img{ position:absolute; inset:0; width:100%; height:100%; object-fit:contain; pointer-events:none; }
-    .pantalla span{ position:absolute; left:7px; bottom:5px; z-index:2; font-size:9px; letter-spacing:2px; color:#fff; mix-blend-mode:difference; pointer-events:none; }
     .pantalla.amp{ cursor:zoom-in; transition:border-color .2s steps(3), box-shadow .2s steps(3); }
     .pantalla.amp:hover, .pantalla.amp:focus-visible{ border-color:#fff; box-shadow:3px 3px 0 rgba(255,255,255,.35); outline:none; }
     .pantalla.amp[data-err]{ cursor:default; }
 
-    /* proceso: tira de miniaturas */
+    /* proceso: tira de miniaturas (videos o imágenes) */
     .tira{ display:grid; grid-template-columns:repeat(auto-fill,minmax(112px,1fr)); gap:10px; }
     .cel{ position:relative; aspect-ratio:4/3; border:1px dotted rgba(255,255,255,.4); overflow:hidden; background:#050505; cursor:zoom-in; transition:border-color .2s steps(3), box-shadow .2s steps(3); }
     .cel:hover, .cel:focus-visible{ border-color:#fff; box-shadow:3px 3px 0 rgba(255,255,255,.35); outline:none; }
-    .cel img{ position:absolute; inset:0; width:100%; height:100%; object-fit:cover; filter:grayscale(1); transition:filter .3s steps(4); pointer-events:none; }
-    .cel:hover img{ filter:grayscale(0); }
+    .cel img, .cel video{ position:absolute; inset:0; width:100%; height:100%; object-fit:cover; filter:grayscale(1); transition:filter .3s steps(4); pointer-events:none; }
+    .cel:hover img, .cel:hover video{ filter:grayscale(0); }
     .cel span{ position:absolute; left:5px; bottom:4px; font-size:9px; letter-spacing:2px; color:#fff; mix-blend-mode:difference; z-index:2; }
     .cel[data-err]{ cursor:default; }
     .cel[data-err]::before{ content:attr(data-err); position:absolute; inset:0; padding:6px; display:flex; align-items:center; justify-content:center; text-align:center; white-space:pre-line; word-break:break-all; font-size:8px; line-height:1.5; letter-spacing:1px; color:rgba(255,255,255,.5); }
+
+    /* ===== PROYECTO EN PRODUCCIÓN: "ARCHIVO CARGANDO" (igual que Chongqing) ===== */
+    .ventana{ position:relative; border:1px dotted rgba(255,255,255,.8); background:rgba(0,0,0,.55); padding:12px 14px; overflow:hidden; }
+    .ventana::after{ content:""; position:absolute; left:0; right:0; top:-14px; height:14px; pointer-events:none;
+      background:linear-gradient(transparent, rgba(255,255,255,.14), transparent); animation:escaneo 4.5s steps(24) infinite; }
+    @keyframes escaneo{ to{ top:100%; } }
+    .v-cab{ display:flex; justify-content:space-between; gap:10px; margin-bottom:12px; font-size:11px; letter-spacing:2px; text-transform:uppercase; }
+    .v-cab span:last-child{ color:rgba(255,255,255,.6); }
+    .carga{ display:flex; align-items:center; flex-wrap:wrap; gap:8px 12px; font-size:12px; letter-spacing:2px; }
+    .carga .cs{ display:inline-flex; align-items:center; gap:2px; }
+    .carga .cs::before{ content:"["; margin-right:5px; } .carga .cs::after{ content:"]"; margin-left:5px; }
+    .carga s{ display:block; width:8px; height:13px; background:#fff; opacity:.16; text-decoration:none; }
+    .carga s.on{ opacity:1; }
+    .carga s.pend{ opacity:1; animation:parpadeo .9s steps(1) infinite; }
+    .carga .pc{ min-width:4ch; text-align:right; }
+    .v-pie{ margin:11px 0 0; font-size:10px; letter-spacing:2px; text-transform:uppercase; color:rgba(255,255,255,.5); }
+
+    .arch-grid{ display:grid; grid-template-columns:1.1fr .9fr; gap:14px; margin-top:14px; align-items:start; }
+    .specs{ margin:0; padding:10px 12px; border:1px dotted rgba(255,255,255,.7); display:grid; grid-template-columns:auto 1fr; gap:5px 14px; font-size:10px; letter-spacing:1px; text-transform:uppercase; }
+    .specs dt{ color:rgba(255,255,255,.5); } .specs dd{ margin:0; color:#fff; }
+    .etapas-box{ padding:10px 12px; border:1px dotted rgba(255,255,255,.7); }
+    .etapas{ display:flex; flex-wrap:wrap; gap:7px; }
+    .etapas i{ display:block; width:18px; height:18px; border:1px solid rgba(255,255,255,.8); border-radius:5px; }
+    .etapas i.ok{ background:#fff; }
+    .etapas i.act{ background:radial-gradient(#fff 1px, transparent 1.5px) 0 0/4px 4px; animation:parpadeo 1.1s steps(1) infinite; }
+    .et-lbl{ margin:9px 0 0; font-size:10px; letter-spacing:2px; text-transform:uppercase; color:rgba(255,255,255,.6); }
+
+    /* archivos apilados (cada uno es una pieza del proceso; clic para ampliar) */
+    .fichas{ display:flex; align-items:flex-start; margin-top:22px; padding:0 0 50px 4px; }
+    .arch{ position:relative; flex:none; width:clamp(88px,19%,140px); padding:6px 6px 9px; background:#000; border:1px dotted #fff; box-shadow:5px 5px 0 rgba(255,255,255,.22); transform:scale(var(--s,1)); }
+    html:not(.prox) .arch{ transition:transform .2s steps(3); }
+    .arch + .arch{ margin-left:-12px; }
+    .arch:nth-child(even){ margin-top:22px; }
+    .arch:hover{ z-index:5; }
+    html:not(.prox) .arch:hover{ transform:scale(1.08); }
+    .arch::before{ content:""; position:absolute; top:-1px; right:-1px; width:14px; height:14px; z-index:3; pointer-events:none;
+      background:linear-gradient(225deg, #000 50%, rgba(255,255,255,.85) 50%); }
+    .arch .cel{ aspect-ratio:auto; min-height:70px; border-color:rgba(255,255,255,.5); }
+    .arch .cel img{ position:static; display:block; width:100%; height:auto; object-fit:initial; filter:none; }   /* imagen completa, a color */
+    .arch .cel span{ display:none; }
+    .arch .cod{ margin:8px 0 0; font-size:13px; letter-spacing:2px; line-height:1; }
+    .arch .nm{ margin:5px 0 0; font-size:9px; letter-spacing:1px; text-transform:uppercase; color:rgba(255,255,255,.7); }
 
     /* ===== VISOR AMPLIADO (dentro de los márgenes, no pantalla completa) ===== */
     #lb{ position:absolute; inset:0; z-index:7; display:flex; align-items:center; justify-content:center; background:rgba(0,0,0,.84); animation:lbIn .4s steps(4) both; }
@@ -215,7 +253,12 @@
     @media (max-width:900px){
       .proy{ grid-template-columns:minmax(0,1fr); column-gap:0; grid-template-areas:"nom" "final" "desc" "proc"; }
       .proy.sin-proc{ grid-template-areas:"nom" "final" "desc"; }
-      .pila.lado{ flex-direction:column; }
+      .proy.sin-final{ grid-template-areas:"nom" "desc" "proc"; }
+      .arch-grid{ grid-template-columns:minmax(0,1fr); }
+      .fichas{ flex-wrap:wrap; gap:14px; }
+      .arch + .arch{ margin-left:0; }
+      .arch:nth-child(even){ margin-top:0; }
+      .carga s{ width:6px; }
       .nom h2{ margin-bottom:12px; }
       .cab{ font-size:10px; letter-spacing:2px; }
       .lb-caja{ width:94%; height:80%; }
@@ -264,24 +307,23 @@
             <p class="num">[01]</p>
             <h2>ERROR_404</h2>
             <p class="anio">202X</p> <!-- CAMBIAR: año -->
-            <p class="etq"><span>Environment Art</span><span>3D Animation</span></p>
           </div>
           <div class="desc">
             <p class="lbl">Descripción</p>
-            <p>Pieza de animación 3D que combina escenarios 2D y explora la estética de los videojuegos retro mediante el uso de texturas, efectos glitch y recursos de narrativa visual. 
-            La historia sigue el encuentro inesperado entre dos personajes que establecen una comunicación en código morse, hasta que el mismo sistema que les permite conectarse termina 
+            <p>Pieza de animación 3D que combina escenarios 2D y explora la estética de los videojuegos retro mediante el uso de texturas, efectos glitch y recursos de narrativa visual.
+            La historia sigue el encuentro inesperado entre dos personajes que establecen una comunicación en código morse, hasta que el mismo sistema que les permite conectarse termina
             corrompiéndolos.</p>
             <dl class="ficha">
               <dt>Técnica</dt><dd>Animación 2D · Animación 3D · Animación Experimental</dd>
               <dt>Programas</dt><dd>Blender · Krita · After Effects</dd>
               <dt>Rigs</dt><dd>Mizu — <a href="https://agora.community/" target="_blank" rel="noopener">Agora.community</a> · Serena — <a href="https://blenderartists.org/t/serena-blender-rig/1605053" target="_blank" rel="noopener">Blenderartists.org</a></dd>
               <dt>Rol</dt><dd>Dirección creativa · Animación 3D · Composición e integración audiovisual</dd>
-              <!-- <dt>Rol</dt><dd>CAMBIAR: tu rol</dd> -->
             </dl>
           </div>
           <div class="final">
             <p class="lbl">Pieza final</p>
-            <div class="pantalla"><video controls loop muted playsinline preload="metadata" data-auto><source src="videos/fragmentos.mp4" type="video/mp4"></video></div>
+            <!-- --ar:1 = formato cuadrado (el JS lo corrige solo con el formato real del video) -->
+            <div class="pantalla" style="--ar:1"><video controls loop muted playsinline preload="metadata" data-auto><source src="videos/fragmentos.mp4" type="video/mp4"></video></div>
           </div>
         </article>
 
@@ -291,100 +333,139 @@
             <p class="num">[02]</p>
             <h2>DETERIORO</h2>
             <p class="anio">202X</p> <!-- CAMBIAR: año -->
-            <p class="etq"><span>Animación 2D</span><span>Experimental</span></p>
           </div>
           <div class="desc">
             <p class="lbl">Descripción</p>
-            <p>Pieza experimental que explora la animación mediante stickers intervenidos sobre diferentes superficies de la ciudad de Medellín, abordando el deterioro digital y la degradación de texturas. 
-            El proceso inició con una exploración análoga utilizando hojas de papel y papel mantequilla. Posteriormente, cada sticker fue digitalizado y fotografiado individualmente para construir la 
+            <p>Pieza experimental que explora la animación mediante stickers intervenidos sobre diferentes superficies de la ciudad de Medellín, abordando el deterioro digital y la degradación de texturas.
+            El proceso inició con una exploración análoga utilizando hojas de papel y papel mantequilla. Posteriormente, cada sticker fue digitalizado y fotografiado individualmente para construir la
             secuencia de animación fotograma a fotograma.</p>
             <dl class="ficha">
               <dt>Técnica</dt><dd>Animación experimental · Stop motion · Mixed media · Intervención analógica</dd>
               <dt>Programas</dt><dd>Krita · After Effects</dd>
               <dt>Rol</dt><dd>Dirección creativa · Experimentación visual · Animación fotograma a fotograma</dd>
-              <dt>Colaboración</dt><dd>@vale.dosmilpesitos˚ʚ♡ɞ˚</dd>
-              <!-- <dt>Rol</dt><dd>CAMBIAR: tu rol</dd> -->
             </dl>
+            <blockquote class="cita">
+              <em>Colaboración</em>
+              <span>@vale.dosmilpesitos˚ʚ♡ɞ˚</span>
+            </blockquote>
           </div>
           <div class="final">
-            <p class="lbl">Piezas finales</p>
-            <div class="pila">
-              <div class="pantalla"><video controls loop muted playsinline preload="metadata" data-auto><source src="videos/deterioro1.mp4" type="video/mp4"></video></div>
-              <div class="pantalla"><video controls loop muted playsinline preload="metadata" data-auto><source src="videos/deterioro2.mp4" type="video/mp4"></video></div>
-              <div class="pantalla"><video controls loop muted playsinline preload="metadata" data-auto><source src="videos/deterioro3.mp4" type="video/mp4"></video></div>
-            </div>
+            <p class="lbl">Pieza final</p>
+            <div class="pantalla"><video controls loop muted playsinline preload="metadata" data-auto><source src="videos/deterioro1.mp4" type="video/mp4"></video></div>
           </div>
           <div class="proc">
-            <p class="lbl">Imágenes <em>— clic para ampliar</em></p>
+            <p class="lbl">Proceso <em>— clic para ampliar</em></p>
             <div class="tira">
-              <div class="cel"><img src="img/deterioro1.jpeg" alt=""><span>P-01</span></div>
-              <div class="cel"><img src="img/deterioro2.jpeg" alt=""><span>P-02</span></div>
-              <div class="cel"><img src="img/deterioro3.jpeg" alt=""><span>P-03</span></div>
+              <div class="cel"><video muted loop playsinline preload="metadata" data-auto><source src="videos/deterioro2.mp4" type="video/mp4"></video><span>P-01</span></div>
+              <div class="cel"><video muted loop playsinline preload="metadata" data-auto><source src="videos/deterioro3.mp4" type="video/mp4"></video><span>P-02</span></div>
+              <div class="cel"><img src="img/deterioro1.jpeg" alt=""><span>P-03</span></div>
+              <div class="cel"><img src="img/deterioro2.jpeg" alt=""><span>P-04</span></div>
+              <div class="cel"><img src="img/deterioro3.jpeg" alt=""><span>P-05</span></div>
             </div>
           </div>
         </article>
 
         <!-- ============ PROYECTO 03: LA NOCHE ============ -->
-        <article class="proy sin-proc rv" id="lanoche" style="--d:1.6s">
+        <article class="proy rv" id="lanoche" style="--d:1.6s">
           <div class="nom">
             <p class="num">[03]</p>
             <h2>LA NOCHE</h2>
             <p class="anio">202X</p> <!-- CAMBIAR: año -->
-            <p class="etq"><span>Environment Art</span><span>3D Animation</span></p>
           </div>
           <div class="desc">
             <p class="lbl">Descripción</p>
-            <p>Pieza experimental de animación 3D con integración de garabatos en 2D, explorando la relación entre lo orgánico, lo onírico y lo fragmentario. Inspirada en «La Noche», 
-            canción de la artista argentina Juana Aguirre. 
-            Una figura nace del silencio. Fragmentos de hueso, sueño y dientes. Todo lo que duerme aún respira.</p>
+            <p>Pieza experimental de animación 3D con integración de garabatos en 2D, explorando la relación entre lo orgánico, lo onírico y lo fragmentario. Inspirada en «La Noche»,
+            canción de la artista argentina Juana Aguirre. Una figura nace del silencio.</p>
             <dl class="ficha">
-              <dt>Técnica</dt><dd>Animación 2D · Animación 3D </dd>
+              <dt>Técnica</dt><dd>Animación 2D · Animación 3D</dd>
               <dt>Programas</dt><dd>Krita · After Effects</dd>
               <dt>Rol</dt><dd>Desarrollo conceptual · Modelado 3D · Animación · Intervención gráfica 2D · Composición audiovisual</dd>
-              <!-- <dt>Rol</dt><dd>CAMBIAR: tu rol</dd> -->
             </dl>
+            <blockquote class="cita">
+              <em>Fragmento</em>
+              <span>Fragmentos de hueso, sueño y dientes.</span>
+              <span>Todo lo que duerme aún respira.</span>
+            </blockquote>
           </div>
           <div class="final">
             <p class="lbl">Pieza final</p>
-            <div class="pantalla"><video controls loop muted playsinline preload="metadata" data-auto><source src="videos/la_noche_grande.mp4" type="video/mp4"></video></div>
-            <div class="par">
-              <div class="pantalla"><video controls loop muted playsinline preload="metadata" data-auto><source src="videos/la_noche_peque.mp4" type="video/mp4"></video></div>
-              <div class="pantalla amp"><img src="img/la_noche.png" alt="La Noche"><span>IMAGEN</span></div>
-            </div>
-          </div>
-        </article>
-
-        <!-- ============ PROYECTO 04: LAS COSTURAS DE MIA ============ -->
-        <article class="proy rv" id="costuras" style="--d:1.8s">
-          <div class="nom">
-            <p class="num">[04]</p>
-            <h2>LAS COSTURAS<br>DE MIA</h2>
-            <p class="anio">202X</p> <!-- CAMBIAR: año -->
-          </div>
-          <div class="desc">
-            <p class="lbl">Descripción</p>
-            <p>Las Costuras de MIA es un cortometraje en producción que integra técnicas de animación 3D y 2D. Aborda una serie de problemáticas sociales presentes en el contexto colombiano, 
-            incluyendo el desplazamiento forzados a raíz de la violencia en zonas rurales, los procesos burocráticos asociados a esta experiencia y sus repercusiones en las dinámicas familiares.
-            Cuenta la vida de Mariela, una mujer del Urabá víctima del desplazamiento forzado, quien emprende junto a su pequeña hija, Sarah, una travesía hacia Medellín en busca de reconstruir 
-            sus vidas. Sin embargo, dejar atrás su hogar no significa dejar atrás las huellas de la guerra.</p> <!-- CAMBIAR: descripción -->
-            <dl class="ficha">
-              <dt>Técnica</dt><dd>Animación 2D · Animación 3D </dd>
-              <dt>Programas</dt><dd>Blender· Krita · After Effects</dd>
-              <dt>Rol</dt><dd>Dirección creativa · Desarrollo visual · Guion y storyboard · Diseño de personajes · Animación 2D y 3D · Producción audiovisual</dd> <!-- CAMBIAR -->
-            </dl>
-          </div>
-          <div class="final">
-            <p class="lbl">Pieza final</p>
-            <div class="pantalla"><video controls loop muted playsinline preload="metadata" data-auto><source src="videos/costuras_final.mp4" type="video/mp4"></video></div>
+            <div class="pantalla" style="--ar:1"><video controls loop muted playsinline preload="metadata" data-auto><source src="videos/la_noche_grande.mp4" type="video/mp4"></video></div>
           </div>
           <div class="proc">
             <p class="lbl">Proceso <em>— clic para ampliar</em></p>
             <div class="tira">
-              <div class="cel"><img src="img/costuras1.png" alt=""><span>P-01</span></div>
-              <div class="cel"><img src="img/costuras2.png" alt=""><span>P-02</span></div>
-              <div class="cel"><img src="img/costuras3.png" alt=""><span>P-03</span></div>
-              <div class="cel"><img src="img/costuras4.png" alt=""><span>P-04</span></div>
-              <div class="cel"><img src="img/costuras5.png" alt=""><span>P-05</span></div>
+              <div class="cel"><video muted loop playsinline preload="metadata" data-auto><source src="videos/la_noche_peque.mp4" type="video/mp4"></video><span>P-01</span></div>
+              <div class="cel"><img src="img/la_noche.png" alt="La Noche"><span>P-02</span></div>
+            </div>
+          </div>
+        </article>
+
+        <!-- ============ PROYECTO 04: LAS COSTURAS DE MIA (en producción: "archivo cargando") ============ -->
+        <!-- Cuando termine: quita la clase "sin-final", borra .estado, .ventana, .arch-grid y añade un <div class="final"> como en los otros proyectos -->
+        <article class="proy sin-final rv" id="costuras" style="--d:1.8s">
+          <div class="nom">
+            <p class="num">[04]</p>
+            <h2>LAS COSTURAS<br>DE MIA</h2>
+            <p class="anio">202X</p> <!-- CAMBIAR: año -->
+            <p class="estado">EN PRODUCCIÓN<span class="cur">_</span></p>
+          </div>
+
+          <div class="desc">
+            <p class="lbl">Descripción</p>
+            <p>Las Costuras de MIA es un cortometraje en producción que integra técnicas de animación 3D y 2D. Aborda una serie de problemáticas sociales presentes en el contexto colombiano,
+            incluyendo el desplazamiento forzado a raíz de la violencia en zonas rurales, los procesos burocráticos asociados a esta experiencia y sus repercusiones en las dinámicas familiares.
+            Cuenta la vida de Mariela, una mujer del Urabá víctima del desplazamiento forzado, quien emprende junto a su pequeña hija, Sarah, una travesía hacia Medellín en busca de reconstruir
+            sus vidas. Sin embargo, dejar atrás su hogar no significa dejar atrás las huellas de la guerra.</p>
+            <dl class="ficha">
+              <dt>Técnica</dt><dd>Animación 2D · Animación 3D</dd>
+              <dt>Programas</dt><dd>Blender · Krita · After Effects</dd>
+              <dt>Rol</dt><dd>Dirección creativa · Desarrollo visual · Guion y storyboard · Diseño de personajes · Animación 2D y 3D · Producción audiovisual</dd>
+            </dl>
+            <blockquote class="cita">
+              <em>Trayecto</em>
+              <span>Urabá</span>
+              <span>► Medellín</span>
+            </blockquote>
+          </div>
+
+          <div class="proc">
+            <p class="lbl">Proceso <em>— clic en un archivo para ampliar</em></p>
+
+            <!-- barra de carga: data-avance = % de avance de la producción (0 a 100) · CAMBIAR -->
+            <div class="ventana">
+              <div class="v-cab"><span>&gt; LAS_COSTURAS_DE_MIA.WIP</span><span>EN PRODUCCIÓN<span class="cur">_</span></span></div>
+              <div class="carga" data-avance="45"><span class="cs"></span><span class="pc">000%</span></div>
+              <p class="v-pie">Sincronizando proceso · solo lectura</p>
+            </div>
+
+            <div class="arch-grid">
+              <!-- CAMBIAR: datos de ejemplo, ajústalos a la producción real -->
+              <dl class="specs">
+                <dt>Archivo</dt><dd>las_costuras_de_mia</dd>
+                <dt>Estado</dt><dd>En producción</dd>
+                <dt>Etapa</dt><dd>04 / 07</dd>
+                <dt>Formato</dt><dd>Cortometraje</dd>
+                <dt>Entrega</dt><dd>Pendiente</dd>
+                <dt>Proceso</dt><dd>5 archivos</dd>
+              </dl>
+
+              <!-- etapas: ok = terminada · act = en curso (parpadea) · vacía = pendiente -->
+              <div class="etapas-box">
+                <div class="etapas" role="img" aria-label="Etapa 4 de 7">
+                  <i class="ok"></i><i class="ok"></i><i class="ok"></i><i class="act"></i><i></i><i></i><i></i>
+                </div>
+                <p class="et-lbl">Etapa 04 / 07 — Animación</p>
+                <!-- orden: guion · storyboard · diseño · animación · composición · postproducción · entrega -->
+              </div>
+            </div>
+
+            <!-- archivos del proceso (cambia el nombre de cada uno en <p class="nm">) -->
+            <div class="fichas">
+              <div class="arch"><div class="cel"><img src="img/costuras1.png" alt=""><span>P-01</span></div><p class="cod">P-01</p><p class="nm">Proceso</p></div>
+              <div class="arch"><div class="cel"><img src="img/costuras2.png" alt=""><span>P-02</span></div><p class="cod">P-02</p><p class="nm">Proceso</p></div>
+              <div class="arch"><div class="cel"><img src="img/costuras3.png" alt=""><span>P-03</span></div><p class="cod">P-03</p><p class="nm">Proceso</p></div>
+              <div class="arch"><div class="cel"><img src="img/costuras4.png" alt=""><span>P-04</span></div><p class="cod">P-04</p><p class="nm">Proceso</p></div>
+              <div class="arch"><div class="cel"><img src="img/costuras5.png" alt=""><span>P-05</span></div><p class="cod">P-05</p><p class="nm">Proceso</p></div>
             </div>
           </div>
         </article>
@@ -426,6 +507,14 @@ requestAnimationFrame(() => requestAnimationFrame(() => $$('.rv').forEach(e => e
 
 /* tecla M: alterna los márgenes (igual que en el inicio) */
 addEventListener('keydown', e => { if (e.key === 'm' || e.key === 'M') document.body.classList.toggle('con-marco'); });
+
+/* la caja punteada toma el formato real de cada video o imagen (cuadrado, vertical, panorámico…) */
+$$('.pantalla').forEach(p => {
+  const v = p.querySelector('video'), im = p.querySelector('img');
+  const set = (w, h) => { if (w && h) p.style.setProperty('--ar', (w / h).toFixed(4)); };
+  if (v) { v.addEventListener('loadedmetadata', () => set(v.videoWidth, v.videoHeight)); if (v.readyState >= 1) set(v.videoWidth, v.videoHeight); }
+  if (im) { const f = () => set(im.naturalWidth, im.naturalHeight); im.complete ? f() : im.addEventListener('load', f); }
+});
 
 /* los videos solo se reproducen cuando están a la vista (cuida el rendimiento) */
 const vids = $$('video[data-auto]');
@@ -483,6 +572,53 @@ addEventListener('keydown', e => {
   else if (e.key === 'ArrowRight') mover(1);
 });
 
+/* ===== BARRA DE CARGA del proyecto en producción ===== */
+$$('.carga').forEach(c => {
+  const av = Math.max(0, Math.min(100, +c.dataset.avance || 0)), N = 20;
+  const cs = c.querySelector('.cs'), pc = c.querySelector('.pc');
+  for (let i = 0; i < N; i++) cs.appendChild(document.createElement('s'));
+  const cel = [...cs.children], meta = Math.round(av / 100 * N);
+  const pintar = (k, fin) => {
+    cel.forEach((s, i) => { s.className = i < k ? 'on' : (i === k && k < N ? 'pend' : ''); });
+    pc.textContent = String(fin ? av : Math.round(k / N * 100)).padStart(3, '0') + '%';
+  };
+  pintar(0, false);
+  let n = 0, arrancado = false;
+  const paso = () => {
+    n++; pintar(n, n >= meta);
+    if (n < meta) setTimeout(paso, 90 + Math.random() * 260);   /* avanza a tirones, como una carga real */
+  };
+  const arrancar = () => {
+    if (arrancado) return; arrancado = true;
+    if (reduce || meta === 0) { pintar(meta, true); return; }
+    setTimeout(paso, 500);
+  };
+  if ('IntersectionObserver' in window) {
+    const io2 = new IntersectionObserver(es => { if (es[0].isIntersecting) { arrancar(); io2.disconnect(); } }, { root: $('#scroll'), threshold: .3 });
+    io2.observe(c);
+  } else arrancar();
+});
+
+/* clic en cualquier parte del archivo (no solo en la imagen) lo amplía */
+$$('.arch').forEach(a => a.addEventListener('click', e => { if (!e.target.closest('.cel')) a.querySelector('.cel').click(); }));
+
+/* los archivos crecen al acercar el cursor (igual que las filas del menú del inicio) */
+if (fino && !reduce) {
+  document.documentElement.classList.add('prox');
+  const cartas = $$('.arch'), ss = cartas.map(() => 1), mp = { x: -999, y: -999 };
+  addEventListener('pointermove', e => { mp.x = e.clientX; mp.y = e.clientY; });
+  (function tick(){
+    cartas.forEach((a, i) => {
+      const r = a.getBoundingClientRect();
+      const dx = Math.max(r.left - mp.x, 0, mp.x - r.right), dy = Math.max(r.top - mp.y, 0, mp.y - r.bottom), d = Math.hypot(dx, dy);
+      const tgt = a.matches(':hover') ? 1.12 : 1 + .05 * Math.exp(-(d * d) / (2 * 90 * 90));
+      ss[i] += (tgt - ss[i]) * .14;
+      a.style.setProperty('--s', ss[i].toFixed(3));
+    });
+    requestAnimationFrame(tick);
+  })();
+}
+
 /* ===== POLVO (mismo del inicio) ===== */
 if (!reduce) {
   const m = { x: innerWidth / 2, y: innerHeight / 2 };
@@ -532,3 +668,4 @@ if (!reduce) {
 
 </body>
 </html>
+
