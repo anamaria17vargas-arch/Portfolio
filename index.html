@@ -105,7 +105,12 @@
     .con-marco .marco{ width:90vw; height:90vh; background:#0d0d0d; padding:22px; box-sizing:border-box; border:1px dotted white; }
     .con-marco .marco::before{ content:""; position:absolute; inset:6px; border:1px dotted rgba(255,255,255,.4); pointer-events:none; }
     .con-marco .hoja{ border:1px dotted white; }
-    @media (max-width:768px){ .con-marco .marco{ width:98vw; height:98vh; padding:8px; } }
+    /* celular: sin márgenes */
+    @media (max-width:768px){
+      .con-marco .marco{ width:100vw; height:100vh; padding:0; border:0; background:transparent; }
+      .con-marco .marco::before{ display:none; }
+      .con-marco .hoja{ border:0; }
+    }
 
     /* grano de película */
     .marco::after {
@@ -200,8 +205,6 @@
     @keyframes portadaIn{ from{ opacity:0; } }
     @keyframes portadaOut{ to{ opacity:0; } }
     #portada video{ position:absolute; inset:0; width:100%; height:100%; object-fit:contain; background:#000; }
-    #portada::after{ content:""; position:absolute; inset:0; pointer-events:none;
-      background:repeating-linear-gradient(0deg, rgba(0,0,0,.2) 0 1px, transparent 1px 3px); }
     .ed{ position:absolute; z-index:2; color:#fff; mix-blend-mode:difference; font-size:10px; line-height:1.6;
       letter-spacing:1px; text-transform:uppercase; pointer-events:none; }
     .ed-tl{ left:24px; top:18px; } .ed-tr{ right:24px; top:18px; text-align:right; }
@@ -354,15 +357,15 @@
       #intro-mobile{
         position:fixed; inset:0;
         display:flex; flex-direction:column; justify-content:center; align-items:center;
-        text-align:center; z-index:40; transition:opacity 1.5s ease; gap:10px;
+        text-align:center; z-index:40; transition:opacity .5s ease; gap:10px;
       }
       #intro-mobile .polilla{ width:75vw; max-width:320px; max-height:none; }
       #pantalla-negra{
         position:absolute; inset:0; background:black;
-        opacity:0; pointer-events:none; transition:opacity 1s ease; z-index:50;
+        opacity:0; pointer-events:none; transition:opacity .3s ease; z-index:50;
       }
       #contenido-principal{
-        display:none; opacity:0; transition:opacity 1.5s ease; z-index:60;
+        display:none; opacity:0; transition:opacity .5s ease; z-index:60;
       }
       #cabecera-pc{ display:none; }
       #contenido-principal .polilla{ display:none; }
@@ -515,7 +518,7 @@ let portadaVisible = false, entrado = false;
 const mmss = n => isFinite(n) ? String(Math.floor(n / 60)).padStart(2, '0') + ':' + String(Math.floor(n % 60)).padStart(2, '0') : '--:--';
 
 function iniciarHome(){
-  if (window.innerWidth <= 768) {                        /* intro de celular (original) */
+  if (window.innerWidth <= 768) {                        /* intro de celular (rápida) */
     const intro = $('#intro-mobile'), negro = $('#pantalla-negra'), contenido = $('#contenido-principal');
     setTimeout(() => {
       intro.style.opacity = '0';
@@ -526,9 +529,9 @@ function iniciarHome(){
           contenido.style.display = 'flex';
           ajustar();
           setTimeout(() => { contenido.style.opacity = '1'; negro.style.opacity = '0'; revelar(); }, 50);
-        }, 800);
-      }, 1200);
-    }, 5000);
+        }, 300);
+      }, 500);
+    }, 1500);
   } else { revelar(); ajustar(); }
 }
 function mostrarPortada(jugar = true){
