@@ -173,6 +173,7 @@
     .pantalla[data-err]::after{ content:attr(data-err); position:absolute; inset:0; z-index:3; display:flex; align-items:center; justify-content:center; text-align:center; white-space:pre-line; word-break:break-all; padding:12px; font-size:11px; line-height:1.7; letter-spacing:2px; color:rgba(255,255,255,.85); background:rgba(0,0,0,.9); pointer-events:none; }
     .pantalla video{ position:absolute; inset:0; width:100%; height:100%; object-fit:contain; background:transparent; }
     .pantalla img{ position:absolute; inset:0; width:100%; height:100%; object-fit:contain; pointer-events:none; }
+    .pantalla.chica{ max-width:min(100%, 400px); }   /* piezas cuadradas: más pequeñas (cambia 400px a tu gusto) */
     .pantalla.amp{ cursor:zoom-in; transition:border-color .2s steps(3), box-shadow .2s steps(3); }
     .pantalla.amp:hover, .pantalla.amp:focus-visible{ border-color:#fff; box-shadow:3px 3px 0 rgba(255,255,255,.35); outline:none; }
     .pantalla.amp[data-err]{ cursor:default; }
@@ -323,7 +324,7 @@
           <div class="final">
             <p class="lbl">Pieza final</p>
             <!-- --ar:1 = formato cuadrado (el JS lo corrige solo con el formato real del video) -->
-            <div class="pantalla" style="--ar:1"><video controls loop muted playsinline preload="metadata" data-auto><source src="videos/fragmentos.mp4" type="video/mp4"></video></div>
+            <div class="pantalla chica" style="--ar:1"><video controls loop muted playsinline preload="metadata" data-auto><source src="videos/fragmentos.mp4" type="video/mp4"></video></div>
           </div>
         </article>
 
@@ -389,7 +390,7 @@
           </div>
           <div class="final">
             <p class="lbl">Pieza final</p>
-            <div class="pantalla" style="--ar:1"><video controls loop muted playsinline preload="metadata" data-auto><source src="videos/la_noche_grande.mp4" type="video/mp4"></video></div>
+            <div class="pantalla chica" style="--ar:1"><video controls loop muted playsinline preload="metadata" data-auto><source src="videos/la_noche_grande.mp4" type="video/mp4"></video></div>
           </div>
           <div class="proc">
             <p class="lbl">Proceso <em>— clic para ampliar</em></p>
@@ -401,8 +402,8 @@
         </article>
 
         <!-- ============ PROYECTO 04: LAS COSTURAS DE MIA (en producción: "archivo cargando") ============ -->
-        <!-- Cuando termine: quita la clase "sin-final", borra .estado, .ventana, .arch-grid y añade un <div class="final"> como en los otros proyectos -->
-        <article class="proy sin-final rv" id="costuras" style="--d:1.8s">
+        <!-- Cuando termine: cambia la etiqueta "Pieza en proceso" por "Pieza final" y borra .estado, .ventana y .arch-grid si ya no los quieres -->
+        <article class="proy rv" id="costuras" style="--d:1.8s">
           <div class="nom">
             <p class="num">[04]</p>
             <h2>LAS COSTURAS<br>DE MIA</h2>
@@ -428,8 +429,9 @@
             </blockquote>
           </div>
 
-          <div class="proc">
-            <p class="lbl">Proceso <em>— clic en un archivo para ampliar</em></p>
+          <!-- 1) estado de la producción · 2) pieza en proceso (video) · 3) archivos del proceso -->
+          <div class="final">
+            <p class="lbl">Estado de la producción</p>
 
             <!-- barra de carga: data-avance = % de avance de la producción (0 a 100) · CAMBIAR -->
             <div class="ventana">
@@ -458,6 +460,13 @@
                 <!-- orden: guion · storyboard · diseño · animación · composición · postproducción · entrega -->
               </div>
             </div>
+
+            <p class="lbl" style="margin-top:26px">Pieza en proceso</p>
+            <div class="pantalla"><video controls loop muted playsinline preload="metadata" data-auto><source src="videos/costuras_final.mp4" type="video/mp4"></video></div>
+          </div>
+
+          <div class="proc">
+            <p class="lbl">Proceso <em>— clic en un archivo para ampliar</em></p>
 
             <!-- archivos del proceso (cambia el nombre de cada uno en <p class="nm">) -->
             <div class="fichas">
@@ -668,4 +677,3 @@ if (!reduce) {
 
 </body>
 </html>
-
